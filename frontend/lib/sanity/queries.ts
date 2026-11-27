@@ -103,15 +103,23 @@ export const articlesByTagQuery = groq`
 
 export const factCheckBySlugQuery = groq`
   *[_type == "factCheck" && slug.current == $slug][0] {
-    _id, claim, claimant, claimedOn, verdict, summary, body, sources, publishedAt,
-    "checkedBy": checkedBy->{ name, role, image }
+    _id, claim, slug, claimant, claimedOn, verdict, summary,
+    body[]{
+      ...,
+      _type == "image" => {
+        ...,
+        "asset": asset->
+      }
+    },
+    sources, publishedAt,
+    "checkedBy": checkedBy->{ name, slug, role, image, credibilityBadge, isVerifiedJournalist }
   }
 `
 
 export const opinionBySlugQuery = groq`
   *[_type == "opinion" && slug.current == $slug][0] {
     _id, title, slug, excerpt, body, publishedAt,
-    "author": author->{ name, role, bio, image, twitter },
+    "author": author->{ name, slug, role, bio, image, twitter, credibilityBadge, isVerifiedJournalist },
     "mainImage": mainImage { asset->, alt, hotspot, crop },
     "categories": categories[]->{ title, slug }
   }

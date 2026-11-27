@@ -1,7 +1,7 @@
-const CACHE_NAME = 'theplatform-v1'
-const STATIC_CACHE = 'theplatform-static-v1'
-const IMAGE_CACHE = 'theplatform-images-v1'
-const API_CACHE = 'theplatform-api-v1'
+const CACHE_NAME = 'theplatform-v2'
+const STATIC_CACHE = 'theplatform-static-v2'
+const IMAGE_CACHE = 'theplatform-images-v2'
+const API_CACHE = 'theplatform-api-v2'
 
 const STATIC_ASSETS = [
   '/',
@@ -11,13 +11,10 @@ const STATIC_ASSETS = [
 
 // Install event - cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[ServiceWorker] Installing...')
   event.waitUntil(
     (async () => {
       const cache = await caches.open(STATIC_CACHE)
-      await cache.addAll(STATIC_ASSETS).catch(() => {
-        // Silently fail if some assets aren't available yet
-      })
+      await cache.addAll(STATIC_ASSETS).catch(() => {})
       self.skipWaiting()
     })()
   )
@@ -25,18 +22,17 @@ self.addEventListener('install', (event) => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-  console.log('[ServiceWorker] Activating...')
   event.waitUntil(
     (async () => {
       const cacheNames = await caches.keys()
       await Promise.all(
         cacheNames.map((cacheName) => {
           if (
+            cacheName !== CACHE_NAME &&
             cacheName !== STATIC_CACHE &&
             cacheName !== IMAGE_CACHE &&
             cacheName !== API_CACHE
           ) {
-            console.log(`[ServiceWorker] Deleting cache: ${cacheName}`)
             return caches.delete(cacheName)
           }
         })
@@ -56,7 +52,18 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Skip cross-origin requests
+  // Sanity CDN & local images - Cache first with stale-while-revalidate
+  if (
+    url.hostname.includes('cdn.sanity.io') ||
+    (url.origin === self.location.origin &&
+      (request.destination === 'image' ||
+        url.pathname.startsWith('/_next/image') ||
+        url.pathname.match(/\.(jpg|jpeg|png|gif|webp|avif|svg)$/i)))
+  ) {
+    return event.respondWith(cacheFirstStrategy(request, IMAGE_CACHE))
+  }
+
+  // Skip all other cross-origin requests
   if (url.origin !== self.location.origin) {
     return
   }
@@ -64,15 +71,6 @@ self.addEventListener('fetch', (event) => {
   // API requests - Network first, fall back to cache
   if (url.pathname.startsWith('/api/')) {
     return event.respondWith(networkFirstStrategy(request, API_CACHE))
-  }
-
-  // Image requests - Cache first with 30-day expiry
-  if (
-    request.destination === 'image' ||
-    url.pathname.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i) ||
-    url.hostname.includes('cdn.sanity.io')
-  ) {
-    return event.respondWith(cacheFirstStrategy(request, IMAGE_CACHE))
   }
 
   // Static assets (CSS, JS) - Cache first
@@ -84,16 +82,10 @@ self.addEventListener('fetch', (event) => {
     return event.respondWith(cacheFirstStrategy(request, STATIC_CACHE))
   }
 
-  // HTML pages - Network first, fall back to cache
-  if (request.destination === 'document' || url.pathname === '/') {
-    return event.respondWith(networkFirstStrategy(request, CACHE_NAME))
-  }
-
-  // Default - Network first
-  event.respondWith(networkFirstStrategy(request, CACHE_NAME))
+  // HTML pages - Network first, fall back to offline page
+  return event.respondWith(networkFirstStrategy(request, CACHE_NAME))
 })
 
-// Network first strategy: try network, fall back to cache
 async function networkFirstStrategy(request, cacheName) {
   try {
     const response = await fetch(request)
@@ -101,7 +93,6 @@ async function networkFirstStrategy(request, cacheName) {
       throw new Error(`HTTP ${response.status}`)
     }
 
-    // Cache successful responses
     if (cacheName) {
       const cache = await caches.open(cacheName)
       cache.put(request, response.clone())
@@ -109,14 +100,11 @@ async function networkFirstStrategy(request, cacheName) {
 
     return response
   } catch (error) {
-    console.log(`[ServiceWorker] Network request failed for ${request.url}`, error)
     const cached = await caches.match(request)
     if (cached) {
-      console.log(`[ServiceWorker] Serving from cache: ${request.url}`)
       return cached
     }
 
-    // Return offline page for document requests
     if (request.destination === 'document') {
       const offlineCache = await caches.open(STATIC_CACHE)
       return offlineCache.match('/offline') || new Response('Offline')
@@ -126,14 +114,10 @@ async function networkFirstStrategy(request, cacheName) {
   }
 }
 
-// Cache first strategy: try cache, fall back to network
 async function cacheFirstStrategy(request, cacheName) {
   const cached = await caches.match(request)
   if (cached) {
-    // Check if cache is stale (older than 30 days for images)
-    const isImage = request.destination === 'image'
-    if (isImage) {
-      // Update in background (stale-while-revalidate)
+    if (request.destination === 'image' || request.url.includes('cdn.sanity.io')) {
       updateCacheInBackground(request, cacheName)
     }
     return cached
@@ -147,12 +131,10 @@ async function cacheFirstStrategy(request, cacheName) {
     }
     return response
   } catch (error) {
-    console.log(`[ServiceWorker] Cache miss for ${request.url}`, error)
     return new Response('Offline', { status: 503 })
   }
 }
 
-// Update cache in background without blocking response
 async function updateCacheInBackground(request, cacheName) {
   try {
     const response = await fetch(request)
@@ -160,12 +142,11 @@ async function updateCacheInBackground(request, cacheName) {
       const cache = await caches.open(cacheName)
       cache.put(request, response.clone())
     }
-  } catch (error) {
-    // Silently fail background updates
+  } catch {
+    // Silently ignore background refresh failures
   }
 }
 
-// Handle messages from clients
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting()

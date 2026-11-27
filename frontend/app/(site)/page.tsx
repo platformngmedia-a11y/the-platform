@@ -82,7 +82,19 @@ export default async function HomePage() {
                 </div>
               )}
               <NewsletterStrip variant="inline" />
-              <div className="bg-paper border border-line rounded-lg h-60 flex items-center justify-center text-muted text-xs">Advertisement 300×250</div>
+              <a
+                href="/advertise"
+                className="block rounded-xl border border-line bg-navy/5 p-6 text-center hover:bg-navy/10 transition-colors"
+              >
+                <span className="text-[10px] font-black uppercase tracking-widest text-gold">Partner With Us</span>
+                <p className="text-sm font-bold text-ink mt-1">Advertise on The Platform</p>
+                <p className="text-xs text-muted mt-1.5 leading-relaxed">
+                  Reach an engaged, mobile-first Nigerian audience alongside trusted journalism.
+                </p>
+                <span className="inline-block mt-3 text-xs font-bold text-navy underline">
+                  Explore Ad Packages →
+                </span>
+              </a>
               {editorsPicks.length > 0 && (
                 <div>
                   <h3 className="text-base font-extrabold text-ink border-b-2 border-ink pb-2 mb-4">Editor's Picks</h3>

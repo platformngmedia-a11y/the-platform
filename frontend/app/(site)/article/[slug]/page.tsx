@@ -12,11 +12,13 @@ import { FactCheckLink } from '@/components/FactCheckLink'
 import { format } from 'date-fns'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Clock, AlertTriangle } from 'lucide-react'
+import { Clock, AlertTriangle, ExternalLink } from 'lucide-react'
 import { CopyLinkButton } from '@/components/CopyLinkButton'
 import { AuthorLink } from '@/components/AuthorLink'
 import { AuthorBadge } from '@/components/AuthorBadge'
 import { BookmarkButton } from '@/components/BookmarkButton'
+import { TrustMeter } from '@/components/TrustMeter'
+import { EditorNotes } from '@/components/EditorNotes'
 import { newsArticleSchema } from '@/lib/schema'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -213,19 +215,38 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </p>
             </div>
           )}
-          {article.correctionsApplied?.length > 0 && (
-            <div className="mt-8 pt-6 border-t border-line">
-              <h3 className="text-sm font-bold text-ink mb-3">Corrections & Updates</h3>
-              <ul className="space-y-3 text-xs">
-                {article.correctionsApplied.map((correction: any, i: number) => (
-                  <li key={i} className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    <p className="text-amber-900 font-medium mb-1">{format(new Date(correction.date), 'd MMMM yyyy, h:mm a')}</p>
-                    <p className="text-amber-800">{correction.description}</p>
+          {article.sourcesUsed?.length > 0 && (
+            <section className="mt-8 pt-6 border-t border-line">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-ink mb-3">
+                Sources &amp; References ({article.sourcesUsed.length})
+              </h3>
+              <ul className="space-y-2 text-xs">
+                {article.sourcesUsed.map((source: any, idx: number) => (
+                  <li key={idx} className="flex items-center gap-2 text-muted">
+                    <ExternalLink size={12} className="text-navy shrink-0" />
+                    {source.url ? (
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-navy font-medium hover:underline"
+                      >
+                        {source.name || source.url}
+                      </a>
+                    ) : (
+                      <span className="text-ink font-medium">{source.name}</span>
+                    )}
+                    {source.type && (
+                      <span className="px-2 py-0.5 rounded bg-paper border border-line text-[10px] uppercase tracking-wider">
+                        {source.type}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
+          <EditorNotes article={article} />
           {article.tags?.length > 0 && (
             <div className="mt-8 pt-6 border-t border-line">
               <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-3">Topics</p>
@@ -241,6 +262,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </article>
         <aside className="space-y-8">
           <div className="sticky top-24 space-y-8">
+            <TrustMeter article={article} variant="compact" />
             {article.linkedFactChecks && article.linkedFactChecks.length > 0 && (
               <div>
                 <h3 className="text-base font-extrabold text-ink border-b-2 border-ink pb-2 mb-4">Related Fact-Checks</h3>
@@ -258,7 +280,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </div>
             </div>
             {factCheck && <FactCheckCard check={factCheck} compact />}
-            <div className="bg-paper border border-line rounded-lg h-60 flex items-center justify-center text-muted text-xs">Advertisement 300x250</div>
+            <a
+              href="/advertise"
+              className="block rounded-xl border border-line bg-navy/5 p-6 text-center hover:bg-navy/10 transition-colors"
+            >
+              <span className="text-[10px] font-black uppercase tracking-widest text-gold">Partner With Us</span>
+              <p className="text-sm font-bold text-ink mt-1">Reach Nigeria&apos;s Decision-Makers</p>
+              <p className="text-xs text-muted mt-1.5 leading-relaxed">
+                Sponsor stories or feature your brand in The Briefing (85% mobile readership).
+              </p>
+              <span className="inline-block mt-3 text-xs font-bold text-navy underline">
+                View Ad Packages →
+              </span>
+            </a>
           </div>
         </aside>
       </div>

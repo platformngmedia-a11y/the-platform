@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Search, Menu, X } from 'lucide-react'
 import { SearchModal } from './SearchModal'
+import { DarkModeToggle } from './DarkModeToggle'
 
 export function SiteHeader({ categories }: { categories: any[] }) {
   const pathname = usePathname()
@@ -27,49 +28,64 @@ export function SiteHeader({ categories }: { categories: any[] }) {
   ]
 
   return (
-    <header style={{ backgroundColor: 'white', borderBottom: '1px solid #e5e3dc', position: 'sticky', top: 0, zIndex: 50 }}>
+    <header className="bg-white dark:bg-neutral-950 border-b border-line sticky top-0 z-50">
 
       {/* Identity strip */}
       <div style={{ backgroundColor: '#1a3a5c' }}>
-        <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <a href="/" style={{ fontSize: '20px', fontWeight: 900, color: 'white', textDecoration: 'none', letterSpacing: '-0.5px' }}>THE PLATFORM</a>
-          <a href="/newsletter" style={{ backgroundColor: '#c8a84b', color: '#1c1c1e', fontSize: '12px', fontWeight: 700, padding: '6px 16px', borderRadius: '4px', textDecoration: 'none', whiteSpace: 'nowrap' }}>Subscribe</a>
+        <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between">
+          <a href="/" className="text-xl font-black text-white no-underline tracking-tight">
+            THE PLATFORM
+          </a>
+          <a
+            href="/newsletter"
+            style={{ backgroundColor: '#c8a84b', color: '#1c1c1e' }}
+            className="text-xs font-bold px-4 py-1.5 rounded no-underline whitespace-nowrap hover:opacity-90 transition-opacity"
+          >
+            Subscribe
+          </a>
         </div>
       </div>
 
       {/* Nav row */}
-      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
-
-        {/* Nav links + buttons row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', overflow: 'hidden' }}>
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between relative">
 
           {/* Nav links - scrollable */}
-          <div style={{ display: 'flex', alignItems: 'center', overflowX: 'auto', flex: 1, scrollbarWidth: 'none', minWidth: 0 }}>
+          <nav className="flex items-center overflow-x-auto flex-1 scrollbar-hide min-w-0">
             {navLinks.map(link => {
               const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
               return (
-                <a key={link.href} href={link.href} style={{ padding: '14px 12px', fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap', borderBottom: active ? '2px solid #1a3a5c' : '2px solid transparent', color: active ? '#1a3a5c' : '#6b7280', textDecoration: 'none', display: 'block' }}>
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`px-3 py-3.5 text-[13px] font-semibold whitespace-nowrap border-b-2 no-underline block transition-colors ${
+                    active
+                      ? 'border-navy dark:border-gold text-navy dark:text-gold'
+                      : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
                   {link.label}
                 </a>
               )
             })}
-          </div>
+          </nav>
 
-          {/* Search and menu buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, position: 'relative', zIndex: 60 }}>
+          {/* Search, Theme & Menu buttons */}
+          <div className="flex items-center gap-1 shrink-0 relative z-40">
+            <DarkModeToggle />
             <button
               type="button"
-              onPointerDown={(e) => { e.stopPropagation(); setSearchOpen(o => !o) }}
-              style={{ padding: '8px', color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+              onClick={() => setSearchOpen(o => !o)}
+              className="p-2 rounded-lg text-muted hover:text-ink hover:bg-paper dark:hover:bg-neutral-900 transition-colors"
+              aria-label="Search articles"
+              title="Search"
             >
               <Search size={18} />
             </button>
-            {/* Hamburger - visible only on mobile via Tailwind */}
             <button
               type="button"
-              className="flex md:hidden"
-              onPointerDown={(e) => { e.stopPropagation(); setMobileOpen(o => !o) }}
-              style={{ padding: '12px', color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', alignItems: 'center', justifyContent: 'center', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+              className="flex md:hidden p-2.5 text-muted hover:text-ink"
+              onClick={() => setMobileOpen(o => !o)}
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -77,14 +93,18 @@ export function SiteHeader({ categories }: { categories: any[] }) {
           </div>
         </div>
 
-        {/* Search modal */}
         <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
-        {/* Mobile menu dropdown - visible only on mobile */}
+        {/* Mobile menu dropdown */}
         {mobileOpen && (
-          <div className="block md:hidden" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', paddingTop: '16px', paddingBottom: '16px', borderTop: '1px solid #e5e3dc' }}>
+          <div className="grid grid-cols-2 gap-1 py-4 border-t border-line md:hidden">
             {navLinks.map(link => (
-              <a key={link.href} href={link.href} onClick={() => setMobileOpen(false)} style={{ padding: '10px 12px', fontSize: '14px', fontWeight: 500, color: '#1c1c1e', textDecoration: 'none', borderRadius: '8px', display: 'block' }}>
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-2.5 text-sm font-medium text-ink no-underline rounded-lg hover:bg-paper block"
+              >
                 {link.label}
               </a>
             ))}

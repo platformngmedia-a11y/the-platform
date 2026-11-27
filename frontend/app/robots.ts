@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/reading-list', '/offline'],
       },
     ],
+    sitemap: [`${siteUrl}/sitemap.xml`, `${siteUrl}/news-sitemap.xml`],
     host: siteUrl,
   }
 }

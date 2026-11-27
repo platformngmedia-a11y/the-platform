@@ -9,6 +9,13 @@ export interface BookmarkedArticle {
 }
 
 const BOOKMARKS_KEY = 'theplatform_bookmarks'
+export const BOOKMARKS_UPDATED_EVENT = 'theplatform-bookmarks-updated'
+
+function notifyBookmarksUpdated() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(BOOKMARKS_UPDATED_EVENT))
+  }
+}
 
 export function getBookmarks(): BookmarkedArticle[] {
   if (typeof window === 'undefined') return []
@@ -22,15 +29,16 @@ export function getBookmarks(): BookmarkedArticle[] {
   }
 }
 
-export function addBookmark(article: BookmarkedArticle): boolean {
+export function addBookmark(article: Omit<BookmarkedArticle, 'savedAt'> & { savedAt?: number }): boolean {
   try {
     const bookmarks = getBookmarks()
     const exists = bookmarks.some(b => b._id === article._id)
 
     if (exists) return false
 
-    bookmarks.unshift({ ...article, savedAt: Date.now() })
+    bookmarks.unshift({ ...article, savedAt: article.savedAt ?? Date.now() })
     localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks))
+    notifyBookmarksUpdated()
     return true
   } catch (error) {
     console.error('Failed to add bookmark:', error)
@@ -46,6 +54,7 @@ export function removeBookmark(articleId: string): boolean {
     if (filtered.length === bookmarks.length) return false
 
     localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(filtered))
+    notifyBookmarksUpdated()
     return true
   } catch (error) {
     console.error('Failed to remove bookmark:', error)
@@ -60,6 +69,7 @@ export function isBookmarked(articleId: string): boolean {
 export function clearAllBookmarks(): boolean {
   try {
     localStorage.removeItem(BOOKMARKS_KEY)
+    notifyBookmarksUpdated()
     return true
   } catch (error) {
     console.error('Failed to clear bookmarks:', error)
