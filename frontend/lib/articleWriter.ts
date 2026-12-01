@@ -18,6 +18,7 @@ export interface LeadInput {
   zone?:        string | null
   sourceUrl:    string
   editorNotes?: string
+  provider?:    AIProvider
 }
 
 export interface GeneratedArticle {
@@ -111,6 +112,7 @@ Return ONLY a valid JSON object (no markdown fences) with this exact structure:
     user: userMessage,
     maxTokens: 2800,
     temperature: 0.35,
+    provider: lead.provider,
   })
 
   const parsed = extractJsonObject<

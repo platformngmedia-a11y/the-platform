@@ -49,8 +49,27 @@ export function GenerateArticleAction(props: DocumentActionProps) {
           content: (
             <div style={{ padding: '1rem', lineHeight: 1.6 }}>
               <p style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{data.title}</p>
+              {data.providerUsed && (
+                <p style={{ fontSize: '0.8rem', color: '#444', marginBottom: '0.5rem' }}>
+                  <strong>Model:</strong> {data.providerUsed} ({data.modelUsed}) &bull;{' '}
+                  <strong>Source text:</strong>{' '}
+                  {data.sourceFetched ? 'Full article extracted' : 'Headline/summary only'}
+                </p>
+              )}
+              {data.imageAlt && (
+                <p style={{ fontSize: '0.8rem', color: '#555', marginBottom: '0.5rem' }}>
+                  <strong>Suggested Image Alt:</strong> {data.imageAlt}
+                </p>
+              )}
+              {Array.isArray(data.qualityFlags) && data.qualityFlags.length > 0 && (
+                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', padding: '0.5rem 0.75rem', borderRadius: '4px', marginBottom: '0.75rem', fontSize: '0.8rem', color: '#92400e' }}>
+                  {data.qualityFlags.map((f: string, idx: number) => (
+                    <div key={idx}>• {f}</div>
+                  ))}
+                </div>
+              )}
               <p style={{ marginBottom: '1rem', fontSize: '0.875rem', color: '#666' }}>
-                The draft article has been saved. Open it to review, edit images, and publish when ready.
+                The draft article has been saved. Open it to review, add your photo, and publish when ready.
               </p>
               <a
                 href={data.studioUrl}

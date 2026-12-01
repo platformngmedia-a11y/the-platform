@@ -16,6 +16,10 @@ interface CandidateIssue {
 interface DraftResult {
   draftId: string
   title: string
+  wordCount?: number
+  readingTime?: number
+  imageAlt?: string
+  qualityFlags?: string[]
   studioUrl: string
 }
 
@@ -143,12 +147,24 @@ export function AnalysisDesk() {
               </Text>
               <Flex gap={3} align="center">
                 {drafts[i] ? (
-                  <Button
-                    as="a"
-                    href={drafts[i].studioUrl}
-                    text="✅ Open Draft Article →"
-                    tone="positive"
-                  />
+                  <Stack space={2}>
+                    <Button
+                      as="a"
+                      href={drafts[i].studioUrl}
+                      text="✅ Open Draft Article →"
+                      tone="positive"
+                    />
+                    {drafts[i].wordCount && (
+                      <Text size={1} muted>
+                        {drafts[i].wordCount} words ({drafts[i].readingTime} min read)
+                      </Text>
+                    )}
+                    {drafts[i].imageAlt && (
+                      <Text size={1} muted>
+                        Suggested Image Alt: {drafts[i].imageAlt}
+                      </Text>
+                    )}
+                  </Stack>
                 ) : (
                   <Button
                     text={draftingIndex === i ? 'Researching & writing…' : '✍️ Draft Analysis'}

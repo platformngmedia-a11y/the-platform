@@ -96,10 +96,13 @@ export async function POST(request: Request) {
   }
 
   return Response.json({
-    success:   true,
+    success:      true,
     draftId,
-    title:     generated.title,
-    imageAlt:  generated.imageAlt,
-    studioUrl: `https://platformngmedia-studio.sanity.studio/structure/article;${draftId}`,
+    title:        generated.title,
+    wordCount:    generated.wordCount,
+    readingTime:  generated.readingTime,
+    imageAlt:     generated.imageAlt,
+    qualityFlags: generated.qualityFlags ?? [],
+    studioUrl:    `https://platformngmedia-studio.sanity.studio/structure/article;${draftId}`,
   }, { headers })
 }

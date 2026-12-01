@@ -1,6 +1,7 @@
 import { adminClient } from '@/lib/sanity/adminClient'
 import { generateArticle, toPortableText } from '@/lib/articleWriter'
 import { extractSourceArticleText } from '@/lib/sourceTextExtractor'
+import type { AIProvider } from '@/lib/llmProvider'
 
 export const maxDuration = 120
 
@@ -41,10 +42,19 @@ export async function POST(request: Request) {
   }
 
   let leadId: string
+  let requestedProvider: AIProvider | undefined
   try {
     const body = await request.json()
     leadId = body.leadId
     if (!leadId) throw new Error('Missing leadId')
+    if (
+      body.provider === 'gemini' ||
+      body.provider === 'anthropic' ||
+      body.provider === 'openai' ||
+      body.provider === 'groq'
+    ) {
+      requestedProvider = body.provider
+    }
   } catch {
     return Response.json({ error: 'Invalid request body' }, { status: 400, headers })
   }
@@ -80,6 +90,7 @@ export async function POST(request: Request) {
       zone:          lead.zone,
       sourceUrl:     lead.sourceUrl,
       editorNotes:   lead.editorNotes,
+      provider:      requestedProvider,
     })
   } catch (err: any) {
     return Response.json({ error: `Generation failed: ${err.message}` }, { status: 500, headers })
