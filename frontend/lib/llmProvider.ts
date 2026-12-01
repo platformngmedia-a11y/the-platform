@@ -29,10 +29,9 @@ export function getActiveProvider(): AIProvider {
   ) {
     return configured
   }
-  // Hybrid default: if GEMINI_API_KEY is configured, use Gemini for fast Lead-to-Article drafting
-  // while keeping Claude Opus on the Analysis Desk; otherwise fall back to Anthropic/OpenAI/Groq.
-  if (process.env.GEMINI_API_KEY) return 'gemini'
+  // Default to Anthropic Claude unless AI_PROVIDER explicitly selects another provider
   if (process.env.ANTHROPIC_API_KEY) return 'anthropic'
+  if (process.env.GEMINI_API_KEY) return 'gemini'
   if (process.env.OPENAI_API_KEY) return 'openai'
   if (process.env.GROQ_API_KEY) return 'groq'
   return 'anthropic'
@@ -187,7 +186,7 @@ export async function generateEditorialText(
   const primary = options.provider || getActiveProvider()
   const fallbackOrder: AIProvider[] = [
     primary,
-    ...(['gemini', 'anthropic', 'openai', 'groq'] as AIProvider[]).filter(
+    ...(['anthropic', 'gemini', 'openai', 'groq'] as AIProvider[]).filter(
       (p) => p !== primary && hasKey(p)
     ),
   ]
