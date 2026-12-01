@@ -1,3 +1,4 @@
+import { adminClient } from '@/lib/sanity/adminClient'
 import { discoverIssues } from '@/lib/analysisWriter'
 
 export const maxDuration = 300
@@ -32,7 +33,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const issues = await discoverIssues()
+    const recentHeadlines = await adminClient
+      .fetch<string[]>(`*[_type == "article" && defined(title)] | order(publishedAt desc)[0...30].title`)
+      .catch(() => [])
+
+    const issues = await discoverIssues(recentHeadlines)
     return Response.json({ issues }, { headers })
   } catch (err: any) {
     return Response.json({ error: `Discovery failed: ${err.message}` }, { status: 500, headers })

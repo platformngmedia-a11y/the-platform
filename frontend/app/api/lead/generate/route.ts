@@ -1,7 +1,8 @@
 import { adminClient } from '@/lib/sanity/adminClient'
 import { generateArticle, toPortableText } from '@/lib/articleWriter'
+import { extractSourceArticleText } from '@/lib/sourceTextExtractor'
 
-export const maxDuration = 60
+export const maxDuration = 120
 
 const ALLOWED_ORIGINS = [
   'https://platformngmedia-studio.sanity.studio',
@@ -17,6 +18,13 @@ function corsHeaders(origin: string | null) {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   }
+}
+
+function mapSourceType(sourceLevel?: string): 'official' | 'government' | 'news' | 'other' {
+  if (sourceLevel === 'federal' || sourceLevel === 'state') return 'government'
+  if (sourceLevel === 'press' || sourceLevel === 'international' || sourceLevel === 'sport') return 'news'
+  if (sourceLevel === 'ngo') return 'official'
+  return 'other'
 }
 
 export async function OPTIONS(request: Request) {
@@ -50,46 +58,75 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Lead not found' }, { status: 404, headers })
   }
 
-  // Fetch the category reference so we can link it in the article
-  const category = await adminClient.fetch(
-    `*[_type == "category" && slug.current == $slug][0]{ _id }`,
-    { slug: lead.category }
-  )
+  // Fetch category reference and extract full source article text in parallel
+  const [category, extractedSource] = await Promise.all([
+    adminClient.fetch(
+      `*[_type == "category" && slug.current == $slug][0]{ _id }`,
+      { slug: lead.category }
+    ),
+    extractSourceArticleText(lead.sourceUrl),
+  ])
 
-  // Generate the article with Claude
   let generated
   try {
     generated = await generateArticle({
-      headline:    lead.sourceHeadline,
-      summary:     lead.sourceSummary ?? '',
-      sourceOrg:   lead.sourceOrg,
-      sourceLevel: lead.sourceLevel,
-      category:    lead.category,
-      zone:        lead.zone,
-      sourceUrl:   lead.sourceUrl,
-      editorNotes: lead.editorNotes,
+      headline:      lead.sourceHeadline,
+      summary:       lead.sourceSummary ?? '',
+      sourceText:    extractedSource.text,
+      sourceFetched: extractedSource.fetched,
+      sourceOrg:     lead.sourceOrg,
+      sourceLevel:   lead.sourceLevel,
+      category:      lead.category,
+      zone:          lead.zone,
+      sourceUrl:     lead.sourceUrl,
+      editorNotes:   lead.editorNotes,
     })
   } catch (err: any) {
     return Response.json({ error: `Generation failed: ${err.message}` }, { status: 500, headers })
   }
 
-  // Create the article as a Sanity draft (id prefixed with "drafts.")
+  const editorNotesParts: string[] = []
+  if (lead.editorNotes) editorNotesParts.push(lead.editorNotes.trim())
+  editorNotesParts.push(
+    `[AI Draft] Provider: ${generated.providerUsed} (${generated.modelUsed}) | Source text extracted: ${
+      extractedSource.fetched ? `${extractedSource.charCount} chars` : 'No (headline/summary only)'
+    }`
+  )
+  if (generated.qualityFlags.length > 0) {
+    editorNotesParts.push(`Review checks:\n- ${generated.qualityFlags.join('\n- ')}`)
+  }
+
   const draftId = `drafts.${crypto.randomUUID()}`
   const doc: Record<string, any> = {
-    _id:         draftId,
-    _type:       'article',
-    title:       generated.title,
-    slug:        { _type: 'slug', current: generated.slug },
-    excerpt:     generated.excerpt,
-    body:        toPortableText(generated.paragraphs),
-    tags:        generated.tags,
-    readingTime: generated.readingTime,
-    seoTitle:    generated.seoTitle,
-    seoDescription: generated.seoDescription,
-    publishedAt: new Date().toISOString(),
-    isBreaking:  false,
-    isFeatured:  false,
-    isEditorsPick: false,
+    _id:                  draftId,
+    _type:                'article',
+    title:                generated.title,
+    slug:                 { _type: 'slug', current: generated.slug },
+    excerpt:              generated.excerpt,
+    body:                 toPortableText(generated.paragraphs),
+    tags:                 generated.tags,
+    contentType:          'news',
+    readingTime:          generated.readingTime,
+    wordCount:            generated.wordCount,
+    seoTitle:             generated.seoTitle,
+    seoDescription:       generated.seoDescription,
+    suggestedImagePrompt: generated.imagePrompt,
+    editorNotes:          editorNotesParts.join('\n\n'),
+    publishedAt:          new Date().toISOString(),
+    isBreaking:           false,
+    isFeatured:           false,
+    isEditorsPick:        false,
+  }
+
+  if (lead.sourceUrl || lead.sourceOrg) {
+    doc.sourcesUsed = [
+      {
+        _key: crypto.randomUUID(),
+        name: lead.sourceOrg || 'Original Source',
+        url:  lead.sourceUrl || undefined,
+        type: mapSourceType(lead.sourceLevel),
+      },
+    ]
   }
 
   if (category?._id) {
@@ -98,7 +135,6 @@ export async function POST(request: Request) {
 
   try {
     await adminClient.createOrReplace(doc)
-    // Mark the lead as "writing"
     await adminClient.patch(leadId).set({ status: 'writing' }).commit()
   } catch (err: any) {
     const detail = err?.response?.body?.error?.reason ?? err.message
@@ -106,10 +142,15 @@ export async function POST(request: Request) {
   }
 
   return Response.json({
-    success:   true,
+    success:      true,
     draftId,
-    articleId: draftId.replace('drafts.', ''),
-    title:     generated.title,
-    studioUrl: `https://platformngmedia-studio.sanity.studio/structure/article;${draftId}`,
+    articleId:    draftId.replace('drafts.', ''),
+    title:        generated.title,
+    imageAlt:     generated.imageAlt,
+    providerUsed: generated.providerUsed,
+    modelUsed:    generated.modelUsed,
+    sourceFetched: extractedSource.fetched,
+    qualityFlags: generated.qualityFlags,
+    studioUrl:    `https://platformngmedia-studio.sanity.studio/structure/article;${draftId}`,
   }, { headers })
 }

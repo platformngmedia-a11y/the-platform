@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { DocumentActionProps } from 'sanity'
 
-const FRONTEND_URL = process.env.SANITY_STUDIO_FRONTEND_URL ?? 'https://frontend-chi-one-27.vercel.app'
+const FRONTEND_URL = process.env.SANITY_STUDIO_FRONTEND_URL ?? 'https://theplatformng.com'
 const GENERATE_SECRET = process.env.SANITY_STUDIO_GENERATE_SECRET ?? ''
 
 export function GenerateArticleAction(props: DocumentActionProps) {

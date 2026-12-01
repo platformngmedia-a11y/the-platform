@@ -68,6 +68,9 @@ export async function POST(request: Request) {
     seoTitle:       generated.seoTitle,
     seoDescription: generated.seoDescription,
     suggestedImagePrompt: generated.imagePrompt,
+    ...(generated.qualityFlags?.length > 0 && {
+      editorNotes: `Readability checks:\n- ${generated.qualityFlags.join('\n- ')}`,
+    }),
     publishedAt:    new Date().toISOString(),
     isBreaking:     false,
     isFeatured:     false,

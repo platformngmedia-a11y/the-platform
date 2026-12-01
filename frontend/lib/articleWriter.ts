@@ -1,86 +1,80 @@
-import Anthropic from '@anthropic-ai/sdk'
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+import { generateEditorialText, type AIProvider } from './llmProvider'
+import {
+  checkReadabilityFlags,
+  extractJsonObject,
+  slugifyText,
+  toSanityPortableText,
+  type EditorialBlock,
+} from './sourceTextExtractor'
 
 export interface LeadInput {
-  headline:    string
-  summary:     string
-  sourceOrg:   string
-  sourceLevel: string
-  category:    string
-  zone?:       string | null
-  sourceUrl:   string
+  headline:     string
+  summary:      string
+  sourceText?:  string
+  sourceFetched?: boolean
+  sourceOrg:    string
+  sourceLevel:  string
+  category:     string
+  zone?:        string | null
+  sourceUrl:    string
   editorNotes?: string
-}
-
-interface ArticleParagraph {
-  style: 'normal' | 'h3'
-  text:  string
 }
 
 export interface GeneratedArticle {
   title:          string
   slug:           string
   excerpt:        string
-  paragraphs:     ArticleParagraph[]
+  paragraphs:     EditorialBlock[]
   tags:           string[]
   category:       string
   readingTime:    number
+  wordCount:      number
   seoTitle:       string
   seoDescription: string
+  imagePrompt:    string
+  imageAlt:       string
+  providerUsed:   AIProvider
+  modelUsed:      string
+  qualityFlags:   string[]
 }
 
-const PLATFORM_PROMPT = `You are a senior journalist at The Platform, Nigeria's premier digital newsroom.
-Our tagline is "Dependable. True. Engaging." — every article must embody all three.
+const PLATFORM_PROMPT = `You are a senior reporter at The Platform (theplatformng.com), Nigeria's home of dependable, factual journalism.
+Tagline: "Dependable. True. Engaging."
 
-EDITORIAL VOICE:
-- Write in professional Nigerian English — clear, authoritative, never condescending
-- Lead with human impact, not bureaucratic language
-- Short paragraphs — 2–3 sentences maximum. This is digital news, not a broadsheet
-- Never use passive constructions to obscure accountability ("The minister announced" not "It was announced")
-- Connect policy to lived experience — a CBN rate change becomes a story about the Abuja trader and the Lagos landlord
-- Be precise about geography: name the states, zones, and LGAs affected where relevant
+HUMAN NEWSROOM VOICE:
+- Write in crisp, plain-spoken Nigerian English — direct, authoritative, never robotic or academic.
+- Start sentences with the real actor and action ("The Central Bank raised...", not "In a bold move aimed at curbing inflation, the Central Bank...").
+- Keep paragraphs short for mobile readers (85% mobile audience): 1 to 3 sentences max (under 70 words per paragraph).
+- Vary sentence rhythm naturally: follow an 18-word explanatory sentence with a sharp 7-word sentence.
+- Connect policy or events to concrete public impact ONLY where supported by the source material.
 
-FLOW AND CRAFT:
-Write as a single, continuous narrative. Do NOT use section subheadings. Every article is prose only — the story should pull the reader from the first line to the last without stopping for a label.
+FACTUAL & ANTI-FABRICATION GUARDRAILS (CRITICAL):
+- Cite specific numbers, dates, locations, quotes, and demographics ONLY when present in the provided source text, summary, or editor notes.
+- NEVER invent fictional composite people (no "Consider Chidi, a trader in Lagos..."), unverified statistics, or fake quotes.
+- If the source material is brief, write a tight, honest 350–450 word report instead of padding with generic speculation.
 
-All of the following must be present but woven naturally into the flow of the piece, not announced or sectioned off:
+BANNED AI CLICHÉS (NEVER USE THESE PHRASES):
+- "amidst mounting concerns", "in a bold move", "underscores the urgent need", "pivotal juncture", "it remains to be seen", "comprehensive framework", "testament to", "stark reminder", "delve", "tapestry", "evolving landscape", "beacon of hope".
+- Do not start consecutive paragraphs with transition crutches like "Meanwhile,", "Furthermore,", "Moreover,", or "Additionally,".
 
-- THE HOOK: Open with the sharpest, most human version of the news. Who, what, where, when, and the immediate consequence — in the first paragraph.
-- HUMAN STAKE AND DEMOGRAPHICS: Work specific affected populations into the narrative early. Name them. Quantify them. "37 million Nigerians", "1 in 4 households in the North-East", "an estimated 600,000 informal traders in Lagos". These figures should feel like reporting, not a box-tick.
-  - Federal stories: identify which income brackets, sectors, or regions carry the most burden or benefit
-  - State stories: name adjacent states likely to feel spillover effects
-  - Economic stories: segment by formal/informal sector workers, traders, farmers, salary earners
-  - Health stories: identify age groups, gender, or regional disease burden
-  - Education stories: mention the student population affected and state-by-state variance
-  - Security stories: name the communities at risk and displacement figures where known
-- CONTEXT AND BACKGROUND: Fold in the history and policy landscape as the story demands it — not in a block labelled "Background", but as the natural answer to "why does this matter and how did we get here?"
-- WHAT WAS SAID: Paraphrase or quote the source material to give the official position. Let it arrive at the moment in the narrative where it carries the most weight.
-- WHAT COMES NEXT: Weave forward-looking consequence into the closing paragraphs — what Nigerians should watch for, likely timelines, what this could trigger.
-- CLOSING LINE: End with one sentence that crystallises the stakes at ground level. Make it land.
-
-TONE: Serious without being heavy. Urgent without being alarmist. The best sentence is the one a reader could not skip.`
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .slice(0, 80)
-}
-
-function estimateReadingTime(paragraphs: ArticleParagraph[]): number {
-  const words = paragraphs.reduce((acc, p) => acc + p.text.split(' ').length, 0)
-  return Math.max(1, Math.round(words / 200))
-}
+STRUCTURE & SCANNABILITY:
+- Open with a sharp 1–2 sentence lead covering who, what, where, when, and why it matters today.
+- Follow with 5–8 focused blocks tailored to the story's depth (never pad).
+- Include 1–2 short "h3" subheadings ONLY if the story exceeds ~450 words.
+- Use "blockquote" ONLY for a real verbatim quote from the source.
+- Optionally include 1 concise "callout" block (calloutType: "info") summarizing 2–3 key facts or numbers when it helps mobile readers scan fast.
+- End with one grounded, forward-looking line on what happens next (timelines, scheduled hearings, or immediate policy dates).`
 
 export async function generateArticle(lead: LeadInput): Promise<GeneratedArticle> {
+  const sourceSection = lead.sourceText && lead.sourceText.trim().length > 0
+    ? `EXTRACTED SOURCE ARTICLE TEXT:\n${lead.sourceText}`
+    : `SOURCE FULL TEXT: Unavailable (could not auto-extract from URL — rely strictly on the headline, summary, and editor notes without inventing unverified facts).`
+
   const userMessage = `
-Write a full news article for The Platform based on this lead:
+Write a news article for The Platform based on this verified lead:
 
 SOURCE HEADLINE: ${lead.headline}
-SOURCE SUMMARY: ${lead.summary || '(no summary — work from headline)'}
+SOURCE SUMMARY: ${lead.summary || '(none provided)'}
 SOURCE ORGANISATION: ${lead.sourceOrg}
 SOURCE LEVEL: ${lead.sourceLevel}
 CATEGORY: ${lead.category}
@@ -88,75 +82,68 @@ ${lead.zone ? `GEOPOLITICAL ZONE: ${lead.zone.replace('_', ' ')}` : ''}
 ${lead.editorNotes ? `EDITOR NOTES / ANGLE: ${lead.editorNotes}` : ''}
 ORIGINAL SOURCE URL: ${lead.sourceUrl}
 
-Return ONLY a valid JSON object with this exact structure (no markdown, no code fences):
+${sourceSection}
+
+Return ONLY a valid JSON object (no markdown fences) with this exact structure:
 {
-  "title": "Article headline (active voice, under 12 words)",
+  "title": "Active-voice headline under 12 words (no clickbait)",
   "slug": "url-slug-derived-from-title",
-  "excerpt": "2–3 sentence summary for the article listing page (40–60 words)",
+  "excerpt": "2-sentence standfirst summarizing the news and why it matters (35-55 words)",
   "paragraphs": [
-    { "style": "normal", "text": "Lead paragraph — the sharpest version of the news..." },
-    { "style": "normal", "text": "Paragraph weaving in demographics and human stake..." },
-    { "style": "normal", "text": "Paragraph continuing the narrative with context..." },
-    { "style": "normal", "text": "Further context or background as the story demands..." },
-    { "style": "normal", "text": "What officials said, arriving at the right moment in the story..." },
-    { "style": "normal", "text": "Forward-looking paragraph — what to watch, timelines, consequences..." },
-    { "style": "normal", "text": "Closing line that crystallises the stakes at ground level." }
+    { "style": "normal", "text": "Sharp lead paragraph..." },
+    { "style": "callout", "calloutType": "info", "text": "Key takeaway or verified figure (optional)" },
+    { "style": "normal", "text": "Context and human impact grounded in the source..." },
+    { "style": "blockquote", "text": "Verbatim official quote if present in source (optional)" },
+    { "style": "h3", "text": "Short scannable subheading (optional for >450-word pieces)" },
+    { "style": "normal", "text": "Forward-looking closing paragraph..." }
   ],
   "tags": ["tag1", "tag2", "tag3", "tag4"],
   "category": "${lead.category}",
-  "seoTitle": "SEO-optimised title under 60 characters",
-  "seoDescription": "Meta description 140–160 characters summarising the article for search"
+  "seoTitle": "SEO title under 60 characters",
+  "seoDescription": "Meta description 140-160 characters summarizing the verified news",
+  "imagePrompt": "Editorial photojournalism / illustration brief matching this story (16:9 composition, no text/letters anywhere in the image)",
+  "imageAlt": "Descriptive alt text (12-20 words) describing the scene — never use placeholders like '.'"
 }
 `
 
-  let message: Anthropic.Message | undefined
-  const maxRetries = 3
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      message = await anthropic.messages.create({
-        model:      'claude-sonnet-4-6',
-        max_tokens: 2048,
-        system:     PLATFORM_PROMPT,
-        messages:   [{ role: 'user', content: userMessage }],
-      }) as Anthropic.Message
-      break
-    } catch (err: any) {
-      const isOverloaded = err?.status === 529 || err?.error?.error?.type === 'overloaded_error'
-      if (isOverloaded && attempt < maxRetries) {
-        await new Promise(r => setTimeout(r, attempt * 8000))
-        continue
-      }
-      throw err
-    }
+  const { text, provider, model } = await generateEditorialText({
+    system: PLATFORM_PROMPT,
+    user: userMessage,
+    maxTokens: 2800,
+    temperature: 0.35,
+  })
+
+  const parsed = extractJsonObject<
+    Omit<GeneratedArticle, 'readingTime' | 'wordCount' | 'providerUsed' | 'modelUsed' | 'qualityFlags'>
+  >(text)
+
+  const blocks: EditorialBlock[] = Array.isArray(parsed.paragraphs) ? parsed.paragraphs : []
+  const wordCount = blocks.reduce(
+    (acc, p) => acc + (p?.text ? p.text.split(/\s+/).filter(Boolean).length : 0),
+    0
+  )
+  const readingTime = Math.max(1, Math.round(wordCount / 200))
+  const qualityFlags = checkReadabilityFlags(blocks)
+
+  if (!lead.sourceFetched) {
+    qualityFlags.unshift('Source URL full text could not be auto-extracted; editor should verify facts against original source before publishing.')
   }
-  if (!message) throw new Error('Claude API unavailable after retries — please try again shortly')
-
-  const raw = message.content[0].type === 'text' ? message.content[0].text : ''
-  const jsonMatch = raw.match(/\{[\s\S]*\}/)
-  if (!jsonMatch) throw new Error('Claude did not return valid JSON')
-
-  const parsed = JSON.parse(jsonMatch[0]) as Omit<GeneratedArticle, 'readingTime'>
-  const readingTime = estimateReadingTime(parsed.paragraphs)
 
   return {
     ...parsed,
-    slug: slugify(parsed.slug || parsed.title),
+    paragraphs: blocks,
+    slug: slugifyText(parsed.slug || parsed.title),
+    wordCount,
     readingTime,
+    imagePrompt: parsed.imagePrompt || '',
+    imageAlt: parsed.imageAlt || parsed.title,
+    providerUsed: provider,
+    modelUsed: model,
+    qualityFlags,
   }
 }
 
-// Convert generated paragraphs to Sanity portable text blocks
-export function toPortableText(paragraphs: ArticleParagraph[]) {
-  return paragraphs.map((p, i) => ({
-    _type:     'block',
-    _key:      `block-${i}-${Math.random().toString(36).slice(2, 7)}`,
-    style:     p.style,
-    markDefs:  [],
-    children:  [{
-      _type:  'span',
-      _key:   `span-${i}-${Math.random().toString(36).slice(2, 7)}`,
-      text:   p.text,
-      marks:  [],
-    }],
-  }))
+// Convert generated blocks to Sanity Portable Text (supporting normal, h3, blockquote, callout)
+export function toPortableText(paragraphs: EditorialBlock[]) {
+  return toSanityPortableText(paragraphs)
 }

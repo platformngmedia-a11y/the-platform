@@ -1,4 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk'
+import {
+  checkReadabilityFlags,
+  extractJsonObject,
+  slugifyText,
+  toSanityPortableText,
+  type EditorialBlock,
+} from './sourceTextExtractor'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -13,16 +20,11 @@ export interface CandidateIssue {
   categorySlug: string
 }
 
-interface AnalysisParagraph {
-  style: 'normal' | 'h3'
-  text: string
-}
-
 export interface GeneratedAnalysis {
   title: string
   slug: string
   excerpt: string
-  paragraphs: AnalysisParagraph[]
+  paragraphs: EditorialBlock[]
   tags: string[]
   categorySlug: string
   readingTime: number
@@ -32,6 +34,7 @@ export interface GeneratedAnalysis {
   imagePrompt: string
   imageAlt: string
   sources: Array<{ name: string; url: string }>
+  qualityFlags: string[]
 }
 
 const DESK_PROMPT = `You are the research desk of The Platform (theplatformng.com), Nigeria's home of trustworthy journalism. Tagline: "Dependable. True. Engaging."
@@ -42,41 +45,34 @@ Your job is to find the biggest developing Nigerian stories and rank them by ANA
 - Coverage gap: are outlets reporting fragments without connecting the full picture?
 - Durability: will the analysis still be relevant in a week?
 
-Prefer politics, economy, security, governance, and technology stories with national significance. Avoid celebrity gossip and one-day wonder stories.`
+Prefer politics, economy, security, governance, and technology stories with national significance. Avoid celebrity gossip, one-day wonder stories, and topics already covered in recent newsroom headlines unless there is a major new angle.`
 
 const WRITER_PROMPT = `You are a senior analyst at The Platform (theplatformng.com), Nigeria's home of trustworthy journalism. Tagline: "Dependable. True. Engaging."
 
-You write NEWS ANALYSIS — synthesis pieces that go beyond headlines to explain what the news means for Nigeria.
+You write NEWS ANALYSIS — clear, human-readable synthesis pieces that go beyond headlines to explain what events mean for Nigeria.
 
-EDITORIAL VOICE:
-- Professional Nigerian English — clear, authoritative, never condescending
-- Short paragraphs, 2-4 sentences. This is digital journalism
-- Connect policy to lived experience — name affected populations and quantify them where the reporting supports it
-- Serious without being heavy. The best sentence is the one a reader cannot skip
+EDITORIAL VOICE & HUMAN RHYTHM:
+- Plain-spoken, authoritative Nigerian English — never stiff, academic, or robotic.
+- Short, breathable paragraphs (1–3 sentences, max ~70 words) designed for mobile reading.
+- Vary sentence rhythm: pair concrete analytical sentences with sharp, punchy takeaways.
+- Connect policy to lived reality using verified numbers and affected populations from your research — never invent fictional characters or unverified estimates.
 
-SOURCING STYLE (strict house rule):
-- NEVER name specific news outlets, publications, or journalists in the article text
-- Attribute with generic phrases only: "according to online reports", "multiple online sources indicate", "recent reporting suggests", "official statements confirm", "publicly available data shows"
-- Facts, figures, and quotes must come from your research — do not invent statistics, names, or quotes
-- If a claim is contested, present both sides fairly
+BANNED AI CLICHÉS (NEVER USE):
+- "amidst mounting concerns", "in a bold move", "underscores the urgent need", "pivotal juncture", "it remains to be seen", "comprehensive framework", "testament to", "stark reminder", "delve", "tapestry", "evolving landscape".
+- Avoid starting consecutive paragraphs with "Meanwhile,", "Furthermore,", or "Moreover,".
 
-STRUCTURE:
-- A sharp opening that frames the question the analysis answers
-- Context: how we got here
-- The competing arguments or interpretations, weighed honestly
-- What it means in practice for Nigerians
-- A bottom line: your editorial team's measured assessment of what to watch next
-- Use short h3 subheadings sparingly (2-4 across the piece) to guide the reader
-- Target 700-950 words`
+ATTRIBUTION & SOURCING STYLE:
+- Attribute directly to primary institutions, officials, filings, and datasets whenever possible (e.g., "Central Bank circulars show", "National Bureau of Statistics data indicates", "the Finance Ministry stated").
+- Avoid repeating robotic aggregator phrases like "multiple online sources indicate" or "according to online reports" — use generic press attribution at most once if needed, and never copy phrasing from rival media outlets.
+- Facts, figures, and quotes must come strictly from your research. Present contested claims fairly.
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .slice(0, 80)
-}
+STRUCTURE & SCANNABILITY:
+- Sharp opening framing the central question the analysis answers.
+- Optional "callout" block (calloutType: "info") near the top summarizing 2–3 key facts ("At a glance") so mobile readers can scan immediately.
+- Context: how we got here.
+- Competing arguments or trade-offs, weighed honestly (use "blockquote" only for verbatim official quotes).
+- Practical consequences for Nigerians and a measured closing assessment of what to watch next.
+- Use 2–4 crisp "h3" subheadings to guide the reader. Target 700–950 words.`
 
 function extractText(message: Anthropic.Message): string {
   return message.content
@@ -85,13 +81,15 @@ function extractText(message: Anthropic.Message): string {
     .join('\n')
 }
 
-function extractJson<T>(raw: string): T {
-  const match = raw.match(/\{[\s\S]*\}/)
-  if (!match) throw new Error('Model did not return valid JSON')
-  return JSON.parse(match[0]) as T
-}
+export async function discoverIssues(recentHeadlines: string[] = []): Promise<CandidateIssue[]> {
+  const recentBlock =
+    recentHeadlines.length > 0
+      ? `\nRECENTLY COVERED BY OUR NEWSROOM (skip unless there is a major new angle):\n${recentHeadlines
+          .slice(0, 25)
+          .map((t) => `- ${t}`)
+          .join('\n')}\n`
+      : ''
 
-export async function discoverIssues(): Promise<CandidateIssue[]> {
   const stream = anthropic.messages.stream({
     model: MODEL,
     max_tokens: 16000,
@@ -102,7 +100,7 @@ export async function discoverIssues(): Promise<CandidateIssue[]> {
       {
         role: 'user',
         content: `Search the web for the biggest Nigerian news stories from the past 72 hours. Today's date: ${new Date().toDateString()}.
-
+${recentBlock}
 Then return ONLY a valid JSON object (no markdown fences) with this exact structure:
 {
   "issues": [
@@ -123,7 +121,7 @@ Return 5-6 issues, ranked best analysis candidate first.`,
   })
 
   const message = await stream.finalMessage()
-  const parsed = extractJson<{ issues: CandidateIssue[] }>(extractText(message))
+  const parsed = extractJsonObject<{ issues: CandidateIssue[] }>(extractText(message))
   return parsed.issues ?? []
 }
 
@@ -148,7 +146,7 @@ TOPIC: ${issue.title}
 ${issue.summary ? `WHAT WE KNOW: ${issue.summary}` : ''}
 ${issue.suggestedAngle ? `EDITORIAL ANGLE: ${issue.suggestedAngle}` : ''}
 
-First, search the web to gather current facts, figures, official statements, and the competing viewpoints. Then write the piece following the house sourcing style (generic attribution only — never name outlets in the article text).
+First, search the web to gather current facts, figures, official statements, and competing viewpoints. Then write the piece attributing directly to primary institutions, officials, and datasets (never repeating generic "multiple online sources indicate" clichés).
 
 Return ONLY a valid JSON object (no markdown fences) with this exact structure:
 {
@@ -157,53 +155,46 @@ Return ONLY a valid JSON object (no markdown fences) with this exact structure:
   "excerpt": "2-3 sentence standfirst for listing pages (40-60 words)",
   "paragraphs": [
     { "style": "normal", "text": "..." },
+    { "style": "callout", "calloutType": "info", "text": "At a glance: 2-3 concise verified facts..." },
     { "style": "h3", "text": "Short subheading" },
-    { "style": "normal", "text": "..." }
+    { "style": "normal", "text": "..." },
+    { "style": "blockquote", "text": "Verbatim official quote if applicable" }
   ],
   "tags": ["tag1", "tag2", "tag3", "tag4"],
   "categorySlug": "${issue.categorySlug || 'politics'}",
   "seoTitle": "SEO title under 60 characters",
   "seoDescription": "Meta description 140-160 characters",
   "imagePrompt": "A detailed prompt for an AI image generator: an editorial illustration for this analysis in the visual language of Economist/FT opinion art. Describe composition, symbolism, colour palette (deep navy, Nigerian-flag green, warm gold accents, off-white background), lighting, and style. Must end with: 'No text, no words, no letters anywhere in the image. Wide 16:9 composition with negative space at the top.'",
-  "imageAlt": "One-sentence alt text describing the illustration",
+  "imageAlt": "Descriptive alt text (12-20 words) explaining the editorial illustration — never use placeholders like '.'",
   "sources": [
-    { "name": "Outlet or institution name", "url": "https://..." }
+    { "name": "Institution or primary source name", "url": "https://..." }
   ]
 }
 
-The "sources" array is for internal editorial records only (it is never shown to readers on analysis pieces) — list the real outlets and pages you drew on.`,
+List the real primary institutions, documents, and pages you drew on in the "sources" array.`,
       },
     ],
   })
 
   const message = await stream.finalMessage()
-  const parsed = extractJson<Omit<GeneratedAnalysis, 'readingTime' | 'wordCount'>>(
+  const parsed = extractJsonObject<Omit<GeneratedAnalysis, 'readingTime' | 'wordCount' | 'qualityFlags'>>(
     extractText(message)
   )
 
-  const wordCount = parsed.paragraphs.reduce((acc, p) => acc + p.text.split(/\s+/).length, 0)
+  const blocks: EditorialBlock[] = Array.isArray(parsed.paragraphs) ? parsed.paragraphs : []
+  const wordCount = blocks.reduce((acc, p) => acc + (p?.text ? p.text.split(/\s+/).filter(Boolean).length : 0), 0)
+  const qualityFlags = checkReadabilityFlags(blocks)
 
   return {
     ...parsed,
-    slug: slugify(parsed.slug || parsed.title),
+    paragraphs: blocks,
+    slug: slugifyText(parsed.slug || parsed.title),
     wordCount,
     readingTime: Math.max(1, Math.round(wordCount / 200)),
+    qualityFlags,
   }
 }
 
-export function analysisToPortableText(paragraphs: AnalysisParagraph[]) {
-  return paragraphs.map((p, i) => ({
-    _type: 'block',
-    _key: `block-${i}-${Math.random().toString(36).slice(2, 7)}`,
-    style: p.style,
-    markDefs: [],
-    children: [
-      {
-        _type: 'span',
-        _key: `span-${i}-${Math.random().toString(36).slice(2, 7)}`,
-        text: p.text,
-        marks: [],
-      },
-    ],
-  }))
+export function analysisToPortableText(paragraphs: EditorialBlock[]) {
+  return toSanityPortableText(paragraphs)
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Badge, Box, Button, Card, Flex, Heading, Spinner, Stack, Text } from '@sanity/ui'
 
-const FRONTEND_URL = process.env.SANITY_STUDIO_FRONTEND_URL ?? 'https://frontend-chi-one-27.vercel.app'
+const FRONTEND_URL = process.env.SANITY_STUDIO_FRONTEND_URL ?? 'https://theplatformng.com'
 const GENERATE_SECRET = process.env.SANITY_STUDIO_GENERATE_SECRET ?? ''
 
 interface CandidateIssue {
