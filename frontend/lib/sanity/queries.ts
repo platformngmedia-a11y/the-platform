@@ -63,7 +63,7 @@ export const analysisArticlesQuery = groq`
 `
 
 export const featuredOpinionsQuery = groq`
-  *[_type == "opinion"] | order(publishedAt desc)[0...6] {
+  *[_type == "opinion"] | order(publishedAt desc)[0...20] {
     _id, title, slug, excerpt, publishedAt,
     "author": author->{ name, role, image },
     "mainImage": mainImage { asset->, alt, hotspot, crop }
@@ -93,8 +93,14 @@ export const articleBySlugQuery = groq`
 
 export const articlesByCategoryQuery = groq`
   *[_type == "article" && $slug in categories[]->slug.current]
-  | order(publishedAt desc) { ${articleFields} }
+  | order(publishedAt desc)[0...120] { ${articleFields} }
 `
+
+export const homeSpotlightsQuery = groq`{
+  "politics": *[_type == "article" && "politics" in categories[]->slug.current] | order(publishedAt desc)[0...3] { ${articleFields} },
+  "economy": *[_type == "article" && "economy" in categories[]->slug.current] | order(publishedAt desc)[0...3] { ${articleFields} },
+  "nigeria": *[_type == "article" && "nigeria" in categories[]->slug.current] | order(publishedAt desc)[0...3] { ${articleFields} }
+}`
 
 export const articlesByTagQuery = groq`
   *[_type == "article" && $tag in tags]
