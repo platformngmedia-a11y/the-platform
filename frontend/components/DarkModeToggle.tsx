@@ -1,12 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Moon, Sun, Monitor } from 'lucide-react'
 import { useDarkMode } from './DarkModeProvider'
 
 export function DarkModeToggle() {
   const { isDark, preference, setPreference } = useDarkMode()
   const [isOpen, setIsOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const options = [
     { value: 'light' as const, icon: Sun, label: 'Light' },
@@ -22,7 +27,7 @@ export function DarkModeToggle() {
         aria-label="Toggle dark mode"
         title="Theme"
       >
-        {isDark ? <Moon size={20} /> : <Sun size={20} />}
+        {mounted && isDark ? <Moon size={20} /> : <Sun size={20} />}
       </button>
 
       {isOpen && (

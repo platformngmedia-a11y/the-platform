@@ -56,11 +56,6 @@ export function DarkModeProvider({ children }: { children: React.ReactNode }) {
     setPreference(newPref)
   }
 
-  // Don't render until mounted (avoid hydration mismatch)
-  if (!mounted) {
-    return <>{children}</>
-  }
-
   return (
     <DarkModeContext.Provider value={{ isDark, preference, setPreference, toggle }}>
       {children}
