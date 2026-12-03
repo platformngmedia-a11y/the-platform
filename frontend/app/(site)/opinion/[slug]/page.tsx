@@ -35,14 +35,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const ptComponents = {
   block: {
-    h2: ({ children }: any) => <h2 className="font-serif text-2xl font-bold text-ink mt-8 mb-3 border-b border-line pb-2">{children}</h2>,
-    h3: ({ children }: any) => <h3 className="font-serif text-xl font-bold text-ink mt-6 mb-2">{children}</h3>,
-    blockquote: ({ children }: any) => <blockquote className="border-l-4 border-gold pl-5 italic text-muted my-6 text-lg font-serif">{children}</blockquote>,
-    normal: ({ children }: any) => <p className="text-ink text-[18px] leading-[1.75] mb-6">{children}</p>,
+    h2: ({ children }: any) => <h2 className="max-w-[68ch] font-serif text-2xl font-bold text-ink mt-8 mb-3 border-b border-line pb-2">{children}</h2>,
+    h3: ({ children }: any) => <h3 className="max-w-[68ch] font-serif text-xl font-bold text-ink mt-6 mb-2">{children}</h3>,
+    blockquote: ({ children }: any) => <blockquote className="max-w-[68ch] border-l-4 border-gold pl-5 italic text-muted my-6 text-[19px] font-serif leading-[1.65]">{children}</blockquote>,
+    normal: ({ children }: any) => <p className="max-w-[68ch] text-ink text-[18px] leading-[1.75] mb-6">{children}</p>,
   },
   marks: {
     link: ({ children, value }: any) => (
-      <a href={value?.href} target="_blank" rel="noopener noreferrer" className="text-navy underline underline-offset-2 hover:text-navy-dark">
+      <a href={value?.href} target="_blank" rel="noopener noreferrer" className="text-navy underline underline-offset-2 hover:text-navy-dark dark:hover:text-gold">
         {children}
       </a>
     ),

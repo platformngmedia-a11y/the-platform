@@ -17,7 +17,7 @@ export function DepthBadge({ article }: { article: any }) {
     >
       <span>{icons[depth.level]}</span>
       <span>{depth.level}</span>
-      <span className="text-[10px] opacity-75">({depth.score})</span>
+      <span className="text-xs opacity-75">({depth.score})</span>
     </div>
   )
 }

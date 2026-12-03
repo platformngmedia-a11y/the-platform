@@ -95,7 +95,7 @@ export function MobileNavBar() {
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-bold mt-0.5">{item.label}</span>
+                <span className="text-xs font-semibold mt-0.5">{item.label}</span>
               </Link>
             )
           })}

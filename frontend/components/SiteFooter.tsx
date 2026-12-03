@@ -47,7 +47,7 @@ export function SiteFooter({ categories }: { categories: any[] }) {
   ]
 
   return (
-    <footer className="bg-ink text-gray-400">
+    <footer className="bg-[#111111] text-gray-300 border-t border-gray-800">
       <div className="max-w-7xl mx-auto px-4 py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           {/* THE PLATFORM SECTION */}
@@ -59,10 +59,10 @@ export function SiteFooter({ categories }: { categories: any[] }) {
 
             {/* Mission Statement */}
             <div className="mb-6">
-              <p className="text-sm text-gray-300 leading-relaxed mb-4">
+              <p className="text-sm text-gray-200 leading-relaxed mb-4">
                 The Platform is Nigeria's home of trustworthy journalism. We exist to help citizens engage with the news and make informed decisions that shape their lives and communities.
               </p>
-              <p className="text-xs text-gray-500 leading-relaxed">
+              <p className="text-xs text-gray-300 leading-relaxed">
                 Founded in 2023, we are committed to delivering dependable, fact-checked journalism that meets international standards while serving Nigerian audiences across all devices.
               </p>
             </div>
@@ -193,25 +193,25 @@ export function SiteFooter({ categories }: { categories: any[] }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 pb-8 border-b border-gray-800">
             <div>
               <h5 className="text-gold text-xs font-bold uppercase tracking-wider mb-2">Our Commitment</h5>
-              <p className="text-xs text-gray-500">We are committed to accuracy, fairness, and independence in all our reporting.</p>
+              <p className="text-xs text-gray-300 leading-relaxed">We are committed to accuracy, fairness, and independence in all our reporting.</p>
             </div>
             <div>
               <h5 className="text-gold text-xs font-bold uppercase tracking-wider mb-2">Verification First</h5>
-              <p className="text-xs text-gray-500">Every story is fact-checked against multiple sources before publication.</p>
+              <p className="text-xs text-gray-300 leading-relaxed">Every story is fact-checked against multiple sources before publication.</p>
             </div>
             <div>
               <h5 className="text-gold text-xs font-bold uppercase tracking-wider mb-2">Corrections</h5>
-              <p className="text-xs text-gray-500">We transparently publish corrections when errors are discovered.</p>
+              <p className="text-xs text-gray-300 leading-relaxed">We transparently publish corrections when errors are discovered.</p>
             </div>
           </div>
 
           {/* Copyright */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-gray-600">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-gray-300">
             <div>
-              <p className="font-semibold text-gray-400 mb-1">© {new Date().getFullYear()} The Platform Media Ltd.</p>
-              <p>All rights reserved. Registered in Nigeria.</p>
+              <p className="font-semibold text-white mb-1">© {new Date().getFullYear()} The Platform Media Ltd.</p>
+              <p className="text-gray-300">All rights reserved. Registered in Nigeria.</p>
             </div>
-            <p className="text-gold/70 text-center sm:text-right">
+            <p className="text-gold text-center sm:text-right">
               Committed to truth, accountability and the Nigerian public interest.
             </p>
           </div>

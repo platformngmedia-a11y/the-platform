@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-navy: #1a3a5c;
   --color-navy-light: #244d7a;
@@ -9,15 +11,17 @@
   --color-gold-light: #d4b866;
   --color-gold-dark: #a88c36;
   --color-ink: #111111;
-  --color-muted: #626262;
+  --color-muted: #555555;
   --color-paper: #f2f2f2;
   --color-border: #e6e6e6;
   --color-line: #e5e3dc;
+}
 
-  --font-family-sans:    var(--font-sans), 'Noto Sans', sans-serif;
-  --font-family-serif:   var(--font-sans), 'Noto Sans', sans-serif;
-  --font-family-display: var(--font-sans), 'Noto Sans', sans-serif;
-  --font-family-prose:   var(--font-sans), 'Noto Sans', sans-serif;
+@theme inline {
+  --font-sans: var(--font-noto-sans), 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), 'Newsreader', Georgia, Cambria, serif;
+  --font-display: var(--font-newsreader), 'Newsreader', Georgia, serif;
+  --font-prose: var(--font-noto-sans), 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -27,6 +31,11 @@ html {
 
 html.dark {
   color-scheme: dark;
+  --color-ink: #f0f0f0;
+  --color-muted: #a8a8a8;
+  --color-paper: #161616;
+  --color-border: #2d2d2d;
+  --color-line: #34332f;
 }
 
 body {
@@ -39,26 +48,20 @@ body {
 
 html.dark body {
   background: #0a0a0a;
-  color: #e5e5e5;
+  color: #f0f0f0;
 }
 
-/* Dark mode text colors */
-html.dark {
-  --color-ink: #e5e5e5;
-  --color-muted: #a0a0a0;
-  --color-paper: #1a1a1a;
-  --color-border: #2d2d2d;
-  --color-line: #3a3935;
-}
-
-/* Dark mode component overrides */
-html.dark .border-line { @apply border-neutral-700; }
-html.dark .bg-paper { @apply bg-neutral-900; }
-html.dark .bg-white { @apply bg-neutral-950; }
-html.dark .text-muted { @apply text-neutral-500; }
-html.dark .text-ink { @apply text-neutral-100; }
-html.dark .hover\:bg-paper:hover { @apply hover:bg-neutral-900; }
-html.dark .border-border { @apply border-neutral-700; }
+/* Dark mode component & contrast overrides */
+html.dark .border-line { border-color: #34332f; }
+html.dark .border-border { border-color: #2d2d2d; }
+html.dark .bg-paper { background-color: #161616; }
+html.dark .bg-white { background-color: #0a0a0a; }
+html.dark .text-muted { color: #a8a8a8; }
+html.dark .text-ink { color: #f0f0f0; }
+html.dark .text-navy { color: #7db4f0; }
+html.dark .hover\:text-navy:hover { color: #a7cff8; }
+html.dark .border-navy { border-color: #7db4f0; }
+html.dark .hover\:bg-paper:hover { background-color: #1f1f1f; }
 
 ::selection {
   background: #1a3a5c;
@@ -70,7 +73,7 @@ html.dark .border-border { @apply border-neutral-700; }
 
 .text-balance { text-wrap: balance; }
 
-.font-prose { font-family: var(--font-family-prose); }
+.font-prose { font-family: var(--font-prose); }
 
 .line-clamp-2 {
   display: -webkit-box;

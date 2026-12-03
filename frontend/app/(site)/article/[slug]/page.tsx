@@ -72,21 +72,21 @@ const ptComponents = {
     },
     callout: ({ value }: any) => {
       const styles: Record<string, string> = {
-        info: 'bg-blue-50 border-blue-200 text-blue-900',
-        warning: 'bg-amber-50 border-amber-200 text-amber-900',
-        quote: 'bg-navy/5 border-navy/20 text-ink',
+        info: 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100',
+        warning: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100',
+        quote: 'bg-navy/5 dark:bg-white/5 border-navy/20 dark:border-gold/50 text-ink',
       }
-      return <div className={`border-l-4 p-4 my-6 rounded-r-lg text-sm leading-relaxed ${styles[value.type] ?? styles.info}`}>{value.text}</div>
+      return <div className={`max-w-[68ch] border-l-4 p-4 my-6 rounded-r-lg text-[15px] leading-relaxed ${styles[value.type] ?? styles.info}`}>{value.text}</div>
     },
   },
   block: {
-    h2: ({ children }: any) => <h2 className="font-serif text-2xl font-bold text-ink mt-10 mb-4 border-b border-line pb-2">{children}</h2>,
-    h3: ({ children }: any) => <h3 className="font-serif text-xl font-bold text-ink mt-8 mb-3">{children}</h3>,
-    blockquote: ({ children }: any) => <blockquote className="border-l-4 border-gold pl-5 italic text-muted my-8 text-lg font-serif leading-relaxed">{children}</blockquote>,
-    normal: ({ children }: any) => <p className="text-ink text-[18px] leading-[1.75] mb-6">{children}</p>,
+    h2: ({ children }: any) => <h2 className="max-w-[68ch] font-serif text-2xl font-bold text-ink mt-10 mb-4 border-b border-line pb-2">{children}</h2>,
+    h3: ({ children }: any) => <h3 className="max-w-[68ch] font-serif text-xl font-bold text-ink mt-8 mb-3">{children}</h3>,
+    blockquote: ({ children }: any) => <blockquote className="max-w-[68ch] border-l-4 border-gold pl-5 italic text-muted my-8 text-[19px] font-serif leading-[1.65]">{children}</blockquote>,
+    normal: ({ children }: any) => <p className="max-w-[68ch] text-ink text-[18px] leading-[1.75] mb-6">{children}</p>,
   },
   marks: {
-    link: ({ children, value }: any) => <a href={value?.href} target="_blank" rel="noopener noreferrer" className="text-navy underline underline-offset-2 hover:text-navy-dark">{children}</a>,
+    link: ({ children, value }: any) => <a href={value?.href} target="_blank" rel="noopener noreferrer" className="text-navy underline underline-offset-2 hover:text-navy-dark dark:hover:text-gold">{children}</a>,
   },
 }
 
@@ -130,19 +130,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </nav>
           {article.contentType === 'analysis' && (
             <div className="mb-4">
-              <span className="inline-block bg-navy text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded">
+              <span className="inline-block bg-navy text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded">
                 News Analysis
               </span>
             </div>
           )}
           {isStillBreaking && (
-            <div className="flex items-center gap-2 text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2.5 mb-4 text-sm font-semibold">
+            <div className="flex items-center gap-2 text-red-700 dark:text-red-200 bg-red-50 dark:bg-red-950/60 border border-red-100 dark:border-red-900 rounded-lg px-3 py-2.5 mb-4 text-sm font-semibold">
               <AlertTriangle size={16} />
               This is a developing story. We will update as more details emerge.
             </div>
           )}
-          <h1 className="text-[1.75rem] md:text-[2.2rem] font-bold text-ink leading-[1.2] tracking-[-0.01em] mb-3 hover:text-[#1d70b8] transition-colors duration-200 cursor-default">{article.title}</h1>
-          {article.excerpt && <p className="text-[1.1rem] text-ink leading-[1.55] mb-6 font-normal border-l-4 border-navy pl-4">{article.excerpt}</p>}
+          <h1 className="text-[1.75rem] sm:text-[2.15rem] md:text-[2.35rem] font-extrabold text-ink leading-[1.18] tracking-[-0.015em] mb-3.5">{article.title}</h1>
+          {article.excerpt && <p className="max-w-[68ch] text-[1.1rem] text-ink/90 leading-[1.6] mb-6 font-normal border-l-4 border-navy pl-4">{article.excerpt}</p>}
           <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-line mb-6">
             <div className="flex-1">
               {article.author?.name && (
@@ -249,7 +249,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <EditorNotes article={article} />
           {article.tags?.length > 0 && (
             <div className="mt-8 pt-6 border-t border-line">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-3">Topics</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted mb-3">Topics</p>
               <div className="flex flex-wrap gap-2">
                 {article.tags.map((tag: string) => <TagBadge key={tag} tag={tag} />)}
               </div>

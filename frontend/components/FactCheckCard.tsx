@@ -22,19 +22,19 @@ export function FactCheckCard({ check, compact = false }: { check: any; compact?
           <Icon size={14} />
           Verdict: {c.label}
         </div>
-        <p className="text-sm font-semibold text-ink line-clamp-2">"{check.claim}"</p>
+        <p className="text-sm font-semibold text-gray-900 line-clamp-2">"{check.claim}"</p>
         {check.claimant && (
-          <p className="text-xs text-muted mt-1">— {check.claimant}</p>
+          <p className="text-xs text-gray-700 mt-1">— {check.claimant}</p>
         )}
       </a>
     )
   }
 
   return (
-    <a href={href} className="block bg-navy/5 border border-navy/10 rounded-xl p-6 hover:bg-navy/10 transition-colors">
+    <a href={href} className="block bg-navy/5 dark:bg-white/5 border border-navy/10 dark:border-line rounded-xl p-6 hover:bg-navy/10 dark:hover:bg-white/10 transition-colors">
       <div className="flex items-start justify-between gap-4 mb-3">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-widest text-navy/50">Fact Check</span>
+          <span className="text-xs font-extrabold uppercase tracking-widest text-navy/70 dark:text-gold">Fact Check</span>
           <p className="font-serif text-lg font-bold text-ink mt-1 leading-snug">"{check.claim}"</p>
           {check.claimant && (
             <p className="text-xs text-muted mt-1">Claimed by: {check.claimant}</p>

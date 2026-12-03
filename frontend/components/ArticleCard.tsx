@@ -17,18 +17,18 @@ function isStillBreaking(article: any): boolean {
 
 function CategoryPill({ cat }: { cat: any }) {
   const colorMap: Record<string, string> = {
-    Politics:   'text-blue-700',
-    Economy:    'text-amber-700',
-    Nigeria:    'text-green-700',
-    World:      'text-purple-700',
-    Health:     'text-teal-700',
-    Sport:      'text-orange-700',
-    Technology: 'text-sky-700',
-    Opinion:    'text-gray-600',
+    Politics:   'text-blue-700 dark:text-blue-400',
+    Economy:    'text-amber-700 dark:text-amber-400',
+    Nigeria:    'text-green-700 dark:text-green-400',
+    World:      'text-purple-700 dark:text-purple-400',
+    Health:     'text-teal-700 dark:text-teal-400',
+    Sport:      'text-orange-700 dark:text-orange-400',
+    Technology: 'text-sky-700 dark:text-sky-400',
+    Opinion:    'text-gray-600 dark:text-gray-300',
   }
   const color = colorMap[cat?.title] ?? 'text-navy'
   return (
-    <span className={`inline-block text-[11px] font-bold uppercase tracking-wide ${color}`}>
+    <span className={`inline-block text-xs font-bold uppercase tracking-wide ${color}`}>
       {cat?.title}
     </span>
   )
@@ -86,7 +86,7 @@ export function ArticleCard({ article, variant = 'grid' }: Props) {
           {cat && <CategoryPill cat={cat} />}
         </div>
         <a href={href}>
-          <h1 className="text-2xl sm:text-[26px] font-extrabold text-ink leading-[1.18] tracking-tight group-hover:text-[#1d70b8] transition-colors mb-2">
+          <h1 className="text-2xl sm:text-[26px] font-extrabold text-ink leading-[1.2] tracking-tight group-hover:text-[#1d70b8] dark:group-hover:text-blue-400 transition-colors mb-2">
             {article.title}
           </h1>
         </a>
@@ -118,7 +118,7 @@ export function ArticleCard({ article, variant = 'grid' }: Props) {
         <div className="flex-1 min-w-0">
           {cat && <CategoryPill cat={cat} />}
           <a href={href}>
-            <h3 className="text-sm font-bold text-ink group-hover:text-[#1d70b8] transition-colors line-clamp-2 mt-0.5 leading-[1.3]">
+            <h3 className="text-sm font-bold text-ink group-hover:text-[#1d70b8] dark:group-hover:text-blue-400 transition-colors line-clamp-2 mt-0.5 leading-[1.35]">
               {article.title}
             </h3>
           </a>
@@ -148,7 +148,7 @@ export function ArticleCard({ article, variant = 'grid' }: Props) {
         <div className="flex-1 min-w-0">
           {cat && <CategoryPill cat={cat} />}
           <a href={href}>
-            <h3 className="text-sm font-bold text-ink group-hover:text-[#1d70b8] transition-colors line-clamp-2 mt-0.5 leading-[1.3]">
+            <h3 className="text-sm font-bold text-ink group-hover:text-[#1d70b8] dark:group-hover:text-blue-400 transition-colors line-clamp-2 mt-0.5 leading-[1.35]">
               {article.title}
             </h3>
           </a>
@@ -164,7 +164,7 @@ export function ArticleCard({ article, variant = 'grid' }: Props) {
       <article className="group border-b border-border pb-3 last:border-0">
         {cat && <CategoryPill cat={cat} />}
         <a href={href}>
-          <h3 className="text-sm font-bold text-ink group-hover:text-[#1d70b8] transition-colors line-clamp-2 mt-1 leading-[1.3]">
+          <h3 className="text-sm font-bold text-ink group-hover:text-[#1d70b8] dark:group-hover:text-blue-400 transition-colors line-clamp-2 mt-1 leading-[1.35]">
             {article.title}
           </h3>
         </a>
@@ -183,7 +183,7 @@ export function ArticleCard({ article, variant = 'grid' }: Props) {
         <div>
           {cat && <CategoryPill cat={cat} />}
           <a href={href}>
-            <h3 className="text-sm font-semibold text-ink group-hover:text-[#1d70b8] transition-colors line-clamp-2 mt-1">
+            <h3 className="text-sm font-semibold text-ink group-hover:text-[#1d70b8] dark:group-hover:text-blue-400 transition-colors line-clamp-2 mt-1 leading-[1.35]">
               {article.title}
             </h3>
           </a>
@@ -213,7 +213,7 @@ export function ArticleCard({ article, variant = 'grid' }: Props) {
         {cat && <CategoryPill cat={cat} />}
       </div>
       <a href={href}>
-        <h2 className="font-bold text-ink group-hover:text-[#1d70b8] transition-colors line-clamp-2 leading-[1.3] text-[15px]">
+        <h2 className="font-bold text-ink group-hover:text-[#1d70b8] dark:group-hover:text-blue-400 transition-colors line-clamp-2 leading-[1.35] text-base">
           {article.title}
         </h2>
       </a>

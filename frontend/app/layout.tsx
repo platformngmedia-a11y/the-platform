@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Noto_Sans } from 'next/font/google'
+import { Noto_Sans, Newsreader } from 'next/font/google'
 import './globals.css'
 import { Analytics }      from '@vercel/analytics/next'
 import { SiteHeader }     from '@/components/SiteHeader'
@@ -18,7 +18,14 @@ import { organizationSchema } from '@/lib/schema'
 const notoSans = Noto_Sans({
   subsets:  ['latin'],
   weight:   ['400', '500', '600', '700', '800', '900'],
-  variable: '--font-sans',
+  variable: '--font-noto-sans',
+})
+
+const newsreader = Newsreader({
+  subsets:  ['latin'],
+  weight:   ['400', '500', '600', '700', '800'],
+  style:    ['normal', 'italic'],
+  variable: '--font-newsreader',
 })
 
 const siteName = process.env.NEXT_PUBLIC_SITE_NAME    ?? 'The Platform'
@@ -74,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           `,
         }} />
       </head>
-      <body className={`${notoSans.variable} font-sans`}>
+      <body className={`${notoSans.variable} ${newsreader.variable} font-sans`}>
         <DarkModeProvider>
           {breakingNews.length > 0 && <BreakingBanner items={breakingNews} />}
           <SiteHeader categories={categories} />

@@ -25,9 +25,9 @@ export function OpinionCard({ opinion }: { opinion: any }) {
         }
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-bold text-ink/70 truncate">{opinion.author?.name}</p>
-        <p className="text-[10px] text-muted truncate">{opinion.author?.role}</p>
-        <h3 className="text-sm font-serif font-semibold text-ink group-hover:text-navy transition-colors line-clamp-2 mt-1 leading-snug">
+        <p className="text-xs font-bold text-ink/80 truncate">{opinion.author?.name}</p>
+        {opinion.author?.role && <p className="text-xs text-muted truncate">{opinion.author.role}</p>}
+        <h3 className="text-[15px] font-serif font-semibold text-ink group-hover:text-navy transition-colors line-clamp-2 mt-1 leading-snug">
           {opinion.title}
         </h3>
         <p className="text-xs text-muted mt-0.5">
