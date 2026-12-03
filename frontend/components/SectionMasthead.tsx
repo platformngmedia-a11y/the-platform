@@ -1,47 +1,21 @@
 import Link from 'next/link'
 
-interface SiblingLink {
-  label: string
-  href: string
-  slug: string
-}
-
-const DEFAULT_SECTIONS: SiblingLink[] = [
-  { label: 'Nigeria', href: '/category/nigeria', slug: 'nigeria' },
-  { label: 'Politics', href: '/category/politics', slug: 'politics' },
-  { label: 'Economy', href: '/category/economy', slug: 'economy' },
-  { label: 'World', href: '/category/world', slug: 'world' },
-  { label: 'News Analysis', href: '/analysis', slug: 'analysis' },
-  { label: 'Opinion', href: '/opinion', slug: 'opinion' },
-  { label: 'Fact Check', href: '/fact-check', slug: 'fact-check' },
-  { label: 'Technology', href: '/category/technology', slug: 'technology' },
-  { label: 'Sport', href: '/category/sport', slug: 'sport' },
-]
-
 interface Props {
   eyebrow?: string
   title: string
   description?: string
-  activeSlug: string
   countLabel?: string
-  extraSections?: SiblingLink[]
+  // Kept optional for backward compatibility with existing callers
+  activeSlug?: string
+  extraSections?: Array<{ label: string; href: string; slug: string }>
 }
 
 export function SectionMasthead({
   eyebrow = 'Section',
   title,
   description,
-  activeSlug,
   countLabel,
-  extraSections = [],
 }: Props) {
-  const seen = new Set<string>()
-  const sections = [...DEFAULT_SECTIONS, ...extraSections].filter((s) => {
-    if (seen.has(s.slug)) return false
-    seen.add(s.slug)
-    return true
-  })
-
   return (
     <header className="border-b-4 border-navy pb-5 mb-8">
       <nav className="flex items-center gap-2 text-xs text-muted mb-3">
@@ -73,27 +47,6 @@ export function SectionMasthead({
             <span>{countLabel}</span>
           </div>
         )}
-      </div>
-
-      {/* Sibling Section Quick Switcher */}
-      <div className="mt-5 pt-4 border-t border-line flex items-center gap-2 overflow-x-auto scrollbar-hide">
-        <span className="text-xs font-bold text-muted shrink-0 mr-1">Explore:</span>
-        {sections.map((sec) => {
-          const isActive = sec.slug === activeSlug
-          return (
-            <Link
-              key={sec.slug}
-              href={sec.href}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
-                isActive
-                  ? 'bg-navy text-white border-navy'
-                  : 'bg-paper text-ink border-line hover:border-navy'
-              }`}
-            >
-              {sec.label}
-            </Link>
-          )
-        })}
       </div>
     </header>
   )

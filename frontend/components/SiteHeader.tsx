@@ -10,7 +10,7 @@ export function SiteHeader({ categories }: { categories: any[] }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
-  const navLinks = [
+  const baseLinks = [
     { label: 'Home',       href: '/' },
     { label: 'Nigeria',    href: '/category/nigeria' },
     { label: 'Politics',   href: '/category/politics' },
@@ -21,11 +21,24 @@ export function SiteHeader({ categories }: { categories: any[] }) {
     { label: 'Fact Check', href: '/fact-check' },
     { label: 'Sport',      href: '/category/sport' },
     { label: 'Technology', href: '/category/technology' },
-    ...(categories ?? [])
-      .filter(c => !['nigeria','politics','economy','world','opinion','analysis','news-analysis','fact-check','sport','technology'].includes(c.slug.current))
-      .slice(0, 3)
-      .map(c => ({ label: c.title, href: `/category/${c.slug.current}` })),
   ]
+
+  const baseLabels = new Set(baseLinks.map(l => l.label.toLowerCase()))
+  const excludedSlugs = new Set([
+    'nigeria', 'politics', 'economy', 'world', 'opinion', 'opinions',
+    'analysis', 'news-analysis', 'fact-check', 'fact-checks', 'sport', 'sports', 'technology',
+  ])
+
+  const extraLinks = (categories ?? [])
+    .filter(c => {
+      const slug = (c?.slug?.current || '').toLowerCase()
+      const label = (c?.title || '').toLowerCase().trim()
+      return slug && label && !excludedSlugs.has(slug) && !baseLabels.has(label)
+    })
+    .slice(0, 3)
+    .map(c => ({ label: c.title, href: `/category/${c.slug.current}` }))
+
+  const navLinks = [...baseLinks, ...extraLinks]
 
   return (
     <header className="bg-white dark:bg-neutral-950 border-b border-line sticky top-0 z-50">
