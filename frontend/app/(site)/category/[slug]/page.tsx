@@ -73,9 +73,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
         {otherArticles.length > 0 && (
           <section className="pt-2">
-            <h2 className="text-lg font-extrabold text-ink border-b-2 border-ink pb-2 mb-6">
-              More from {category.title}
-            </h2>
+            <div className="border-t-2 border-ink pt-3 mb-6">
+              <h2 className="text-base font-extrabold uppercase tracking-tight text-ink">
+                More from {category.title}
+              </h2>
+            </div>
             <CategoryFilterClient articles={otherArticles} categorySlug={slug} />
           </section>
         )}

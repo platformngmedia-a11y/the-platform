@@ -42,44 +42,53 @@ export function SiteHeader({ categories }: { categories: any[] }) {
 
   return (
     <header className="bg-white dark:bg-neutral-950 border-b border-line sticky top-0 z-50">
-
-      {/* Identity strip */}
-      <div className="bg-gradient-to-r from-[#122840] via-[#1a3a5c] to-[#122840]">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center">
-            <a href="/" className="text-xl sm:text-2xl font-black text-white no-underline tracking-tight">
-              THE PLATFORM
+      {/* BBC-style Masthead Strip */}
+      <div className="bg-[#1a3a5c] text-white">
+        <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <a href="/" className="flex items-center gap-1 no-underline" aria-label="The Platform Home">
+              {['T', 'P'].map((ch, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center justify-center w-6 h-6 bg-white text-[#1a3a5c] font-black text-sm leading-none"
+                >
+                  {ch}
+                </span>
+              ))}
+              <span className="ml-1.5 font-black text-lg sm:text-xl tracking-tight text-white">
+                THE PLATFORM
+              </span>
             </a>
-            <span className="hidden sm:inline-block ml-3 pl-3 border-l border-white/25 text-xs font-semibold tracking-wide text-gold">
+            <span className="hidden md:inline-block pl-3 border-l border-white/25 text-xs font-medium text-gold">
               Dependable. True. Engaging.
             </span>
           </div>
-          <a
-            href="/newsletter"
-            style={{ backgroundColor: '#c8a84b', color: '#1c1c1e' }}
-            className="text-xs font-bold px-4 py-1.5 rounded-md no-underline whitespace-nowrap hover:brightness-105 transition shadow-xs"
-          >
-            Subscribe
-          </a>
+
+          <div className="flex items-center gap-2">
+            <a
+              href="/newsletter"
+              className="bg-gold text-[#111111] text-xs font-bold px-3.5 py-1.5 rounded-xs no-underline whitespace-nowrap hover:brightness-105 transition"
+            >
+              Subscribe
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Nav row */}
+      {/* BBC-style Clean Centered/Scrollable Navigation Row */}
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between relative">
-
-          {/* Nav links - scrollable */}
-          <nav className="flex items-center overflow-x-auto flex-1 scrollbar-hide min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <nav className="flex items-center md:justify-center overflow-x-auto flex-1 scrollbar-hide min-w-0">
             {navLinks.map(link => {
               const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
               return (
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`px-3 py-3.5 text-[13px] font-semibold whitespace-nowrap border-b-2 no-underline block transition-colors ${
+                  className={`px-3 py-3 text-[13px] font-bold whitespace-nowrap border-b-[3px] no-underline block transition-colors ${
                     active
-                      ? 'border-navy dark:border-gold text-navy dark:text-gold'
-                      : 'border-transparent text-muted hover:text-ink'
+                      ? 'border-ink text-ink'
+                      : 'border-transparent text-ink/75 hover:text-ink hover:border-line'
                   }`}
                 >
                   {link.label}
@@ -88,13 +97,12 @@ export function SiteHeader({ categories }: { categories: any[] }) {
             })}
           </nav>
 
-          {/* Search, Theme & Menu buttons */}
-          <div className="flex items-center gap-1 shrink-0 relative z-40">
+          <div className="flex items-center gap-1 shrink-0">
             <DarkModeToggle />
             <button
               type="button"
               onClick={() => setSearchOpen(o => !o)}
-              className="p-2 rounded-lg text-muted hover:text-ink hover:bg-paper dark:hover:bg-neutral-900 transition-colors"
+              className="p-2 rounded hover:bg-paper text-ink/75 hover:text-ink transition-colors"
               aria-label="Search articles"
               title="Search"
             >
@@ -102,7 +110,7 @@ export function SiteHeader({ categories }: { categories: any[] }) {
             </button>
             <button
               type="button"
-              className="flex md:hidden p-2.5 text-muted hover:text-ink"
+              className="flex md:hidden p-2 text-ink/75 hover:text-ink"
               onClick={() => setMobileOpen(o => !o)}
               aria-label="Toggle menu"
             >
@@ -113,7 +121,6 @@ export function SiteHeader({ categories }: { categories: any[] }) {
 
         <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
-        {/* Mobile menu dropdown */}
         {mobileOpen && (
           <div className="grid grid-cols-2 gap-1 py-4 border-t border-line md:hidden">
             {navLinks.map(link => (
@@ -121,7 +128,7 @@ export function SiteHeader({ categories }: { categories: any[] }) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 text-sm font-medium text-ink no-underline rounded-lg hover:bg-paper block"
+                className="px-3 py-2.5 text-sm font-semibold text-ink no-underline hover:bg-paper block"
               >
                 {link.label}
               </a>
