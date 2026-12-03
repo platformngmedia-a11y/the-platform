@@ -20,7 +20,7 @@ export default async function FactCheckPage() {
 
   return (
     <div>
-      <div className="max-w-7xl mx-auto px-4 py-10">
+      <div className="max-w-7xl mx-auto px-4 pt-5 pb-10">
         {checks && checks.length > 0 && (
           <script
             type="application/ld+json"

@@ -22,7 +22,7 @@ export default async function OpinionPage() {
 
   return (
     <div>
-      <div className="max-w-7xl mx-auto px-4 py-10">
+      <div className="max-w-7xl mx-auto px-4 pt-5 pb-10">
         <SectionMasthead
           eyebrow="Voices & Columns"
           title="Opinion & Analysis"
