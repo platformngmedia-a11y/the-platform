@@ -44,15 +44,20 @@ export function SiteHeader({ categories }: { categories: any[] }) {
     <header className="bg-white dark:bg-neutral-950 border-b border-line sticky top-0 z-50">
 
       {/* Identity strip */}
-      <div style={{ backgroundColor: '#1a3a5c' }}>
-        <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between">
-          <a href="/" className="text-xl font-black text-white no-underline tracking-tight">
-            THE PLATFORM
-          </a>
+      <div className="bg-gradient-to-r from-[#122840] via-[#1a3a5c] to-[#122840]">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center">
+            <a href="/" className="text-xl sm:text-2xl font-black text-white no-underline tracking-tight">
+              THE PLATFORM
+            </a>
+            <span className="hidden sm:inline-block ml-3 pl-3 border-l border-white/25 text-xs font-semibold tracking-wide text-gold">
+              Dependable. True. Engaging.
+            </span>
+          </div>
           <a
             href="/newsletter"
             style={{ backgroundColor: '#c8a84b', color: '#1c1c1e' }}
-            className="text-xs font-bold px-4 py-1.5 rounded no-underline whitespace-nowrap hover:opacity-90 transition-opacity"
+            className="text-xs font-bold px-4 py-1.5 rounded-md no-underline whitespace-nowrap hover:brightness-105 transition shadow-xs"
           >
             Subscribe
           </a>

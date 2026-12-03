@@ -29,11 +29,9 @@ export default async function HomePage() {
       ),
     ])
 
-  // Fallback to newest article if no article is marked isFeatured in Sanity
   const heroArticle = featured ?? latest[0] ?? null
   const topStories = latest.filter((a: any) => a._id !== heroArticle?._id).slice(0, 5)
 
-  // Strictly deduplicate so zero stories are skipped or repeated across hero/top/latest
   const shownAboveFold = new Set(
     [heroArticle?._id, ...topStories.map((a: any) => a._id)].filter(Boolean)
   )
@@ -42,46 +40,71 @@ export default async function HomePage() {
   const moreHeadlines = remainingLatest.slice(6, 12)
 
   const spotlightDesks = [
-    { title: 'Politics', href: '/category/politics', items: spotlights?.politics ?? [] },
-    { title: 'Economy', href: '/category/economy', items: spotlights?.economy ?? [] },
-    { title: 'Nigeria', href: '/category/nigeria', items: spotlights?.nigeria ?? [] },
+    {
+      title: 'Politics',
+      href: '/category/politics',
+      accent: 'border-blue-600',
+      badge: 'bg-blue-600',
+      items: spotlights?.politics ?? [],
+    },
+    {
+      title: 'Economy',
+      href: '/category/economy',
+      accent: 'border-amber-500',
+      badge: 'bg-amber-500',
+      items: spotlights?.economy ?? [],
+    },
+    {
+      title: 'Nigeria',
+      href: '/category/nigeria',
+      accent: 'border-emerald-600',
+      badge: 'bg-emerald-600',
+      items: spotlights?.nigeria ?? [],
+    },
   ].filter((desk) => desk.items.length > 0)
 
   return (
     <div>
       <h1 className="sr-only">The Platform — Dependable. True. Engaging.</h1>
 
-      {/* Hero + 5 Top Stories — BBC-style */}
-      <section className="max-w-7xl mx-auto px-4 pt-6 pb-6">
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
-          <div className="w-full lg:w-2/3 lg:border-r lg:border-line lg:pr-6">
-            {heroArticle && <ArticleCard article={heroArticle} variant="hero" />}
-          </div>
-          <div className="w-full lg:w-1/3 lg:pl-1">
-            <h2 className="text-base font-extrabold text-ink border-b-2 border-ink pb-2 mb-4">
-              Top Stories
-            </h2>
-            <div className="space-y-4">
-              {topStories.map((a: any) => (
-                <ArticleCard key={a._id} article={a} variant="top" />
-              ))}
+      {/* Hero + Ranked Top Stories Band */}
+      <section className="bg-gradient-to-b from-paper/80 to-transparent border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 pt-6 pb-8">
+          <div className="flex flex-col lg:flex-row gap-8 items-start">
+            <div className="w-full lg:w-2/3 lg:border-r lg:border-line lg:pr-8">
+              {heroArticle && <ArticleCard article={heroArticle} variant="hero" />}
+            </div>
+
+            <div className="w-full lg:w-1/3">
+              <div className="flex items-center justify-between border-b-2 border-navy pb-2.5 mb-4">
+                <h2 className="text-base font-extrabold text-ink tracking-tight flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-gold" />
+                  Top Stories
+                </h2>
+                <span className="text-xs font-semibold text-muted">Most Recent</span>
+              </div>
+              <div className="space-y-4">
+                {topStories.map((a: any, idx: number) => (
+                  <ArticleCard key={a._id} article={a} variant="top" rank={idx + 1} />
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <hr className="border-line" />
-
+      {/* Main Editorial Grid + Sticky Sidebar */}
       <section className="max-w-7xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
           <div className="lg:col-span-3 space-y-12">
-            {/* Latest News (6 balanced cards) */}
+            {/* Latest News */}
             {primaryLatest.length > 0 && (
               <div>
-                <h2 className="text-lg font-extrabold text-ink border-b-2 border-ink pb-2 mb-6">
-                  Latest News
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="flex items-center justify-between border-b-2 border-ink pb-2.5 mb-6">
+                  <h2 className="font-serif text-xl sm:text-2xl font-black text-ink">Latest News</h2>
+                  <span className="text-xs font-semibold text-muted">Verified Updates</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {primaryLatest.map((a: any) => (
                     <ArticleCard key={a._id} article={a} />
                   ))}
@@ -89,16 +112,26 @@ export default async function HomePage() {
               </div>
             )}
 
-            {/* News Analysis */}
+            {/* News Analysis Showcase Band */}
             {analysis.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between border-b-2 border-navy pb-2 mb-6">
-                  <h2 className="text-lg font-extrabold text-ink">News Analysis</h2>
-                  <a href="/analysis" className="text-xs text-navy font-semibold hover:underline">
-                    View all analysis →
+              <div className="rounded-2xl border border-line bg-paper/70 p-5 sm:p-6">
+                <div className="flex items-center justify-between border-b-2 border-navy pb-2.5 mb-6">
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-widest text-gold">
+                      Deep Context
+                    </span>
+                    <h2 className="font-serif text-xl sm:text-2xl font-black text-ink mt-0.5">
+                      News Analysis
+                    </h2>
+                  </div>
+                  <a
+                    href="/analysis"
+                    className="px-3 py-1.5 rounded-full bg-white dark:bg-neutral-950 border border-line text-xs text-navy font-bold hover:border-navy transition-colors"
+                  >
+                    View all →
                   </a>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {analysis.slice(0, 3).map((a: any) => (
                     <ArticleCard key={a._id} article={a} />
                   ))}
@@ -109,9 +142,9 @@ export default async function HomePage() {
             {/* Featured Fact Check */}
             {factCheck && (
               <div>
-                <div className="flex items-center justify-between border-b-2 border-ink pb-2 mb-4">
-                  <h2 className="text-base font-extrabold text-ink">Fact Check</h2>
-                  <a href="/fact-check" className="text-xs text-navy font-semibold hover:underline">
+                <div className="flex items-center justify-between border-b-2 border-ink pb-2.5 mb-5">
+                  <h2 className="font-serif text-xl sm:text-2xl font-black text-ink">Fact Check</h2>
+                  <a href="/fact-check" className="text-xs text-navy font-bold hover:underline">
                     All fact-checks →
                   </a>
                 </div>
@@ -119,16 +152,22 @@ export default async function HomePage() {
               </div>
             )}
 
-            {/* Category Spotlights (Politics / Economy / Nigeria) */}
+            {/* Category Spotlights */}
             {spotlightDesks.map((desk) => (
               <div key={desk.href}>
-                <div className="flex items-center justify-between border-b-2 border-line pb-2 mb-6">
-                  <h2 className="text-lg font-extrabold text-ink">{desk.title}</h2>
-                  <a href={desk.href} className="text-xs text-navy font-semibold hover:underline">
+                <div className={`flex items-center justify-between border-b-2 ${desk.accent} pb-2.5 mb-6`}>
+                  <h2 className="font-serif text-xl font-black text-ink flex items-center gap-2.5">
+                    <span className={`w-2.5 h-2.5 rounded-sm ${desk.badge}`} />
+                    {desk.title}
+                  </h2>
+                  <a
+                    href={desk.href}
+                    className="px-3 py-1 rounded-full bg-paper border border-line text-xs text-navy font-bold hover:border-navy transition-colors"
+                  >
                     More in {desk.title} →
                   </a>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {desk.items.map((a: any) => (
                     <ArticleCard key={`${desk.title}-${a._id}`} article={a} />
                   ))}
@@ -139,10 +178,10 @@ export default async function HomePage() {
             {/* More Headlines */}
             {moreHeadlines.length > 0 && (
               <div>
-                <h2 className="text-lg font-extrabold text-ink border-b-2 border-ink pb-2 mb-6">
+                <h2 className="font-serif text-xl font-black text-ink border-b-2 border-ink pb-2.5 mb-6">
                   More Headlines
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {moreHeadlines.map((a: any) => (
                     <ArticleCard key={a._id} article={a} />
                   ))}
@@ -154,18 +193,18 @@ export default async function HomePage() {
           <aside className="space-y-8">
             <div className="sticky top-24 space-y-8">
               {opinions.length > 0 && (
-                <div>
-                  <h3 className="text-base font-extrabold text-ink border-b-2 border-ink pb-2 mb-4">
-                    Opinion &amp; Analysis
-                  </h3>
+                <div className="rounded-2xl border border-line bg-paper/50 p-5">
+                  <div className="flex items-center justify-between border-b-2 border-ink pb-2 mb-4">
+                    <h3 className="text-base font-extrabold text-ink">Opinion &amp; Columns</h3>
+                    <a href="/opinion" className="text-xs text-navy font-bold hover:underline">
+                      All →
+                    </a>
+                  </div>
                   <div className="space-y-1">
                     {opinions.slice(0, 4).map((op: any) => (
                       <OpinionCard key={op._id} opinion={op} />
                     ))}
                   </div>
-                  <a href="/opinion" className="text-xs text-navy font-semibold hover:underline mt-3 inline-block">
-                    View all opinion →
-                  </a>
                 </div>
               )}
 
@@ -173,23 +212,23 @@ export default async function HomePage() {
 
               <a
                 href="/advertise"
-                className="block rounded-xl border border-line bg-navy/5 dark:bg-white/5 p-6 text-center hover:bg-navy/10 dark:hover:bg-white/10 transition-colors"
+                className="block rounded-2xl border border-line bg-gradient-to-br from-navy/5 to-gold/10 dark:from-navy/30 dark:to-gold/10 p-6 text-center hover:border-navy/40 transition-colors"
               >
                 <span className="text-xs font-extrabold uppercase tracking-widest text-gold">
                   Partner With Us
                 </span>
-                <p className="text-sm font-bold text-ink mt-1">Advertise on The Platform</p>
+                <p className="text-sm font-bold text-ink mt-1.5">Advertise on The Platform</p>
                 <p className="text-xs text-muted mt-1.5 leading-relaxed">
                   Reach an engaged, mobile-first Nigerian audience alongside trusted journalism.
                 </p>
-                <span className="inline-block mt-3 text-xs font-bold text-navy underline">
+                <span className="inline-block mt-3 px-4 py-1.5 rounded-lg bg-navy text-white text-xs font-bold">
                   Explore Ad Packages →
                 </span>
               </a>
 
               {editorsPicks.length > 0 && (
-                <div>
-                  <h3 className="text-base font-extrabold text-ink border-b-2 border-ink pb-2 mb-4">
+                <div className="rounded-2xl border border-line bg-white dark:bg-neutral-950 p-5">
+                  <h3 className="text-base font-extrabold text-ink border-b-2 border-gold pb-2 mb-4">
                     Editor&apos;s Picks
                   </h3>
                   <div className="space-y-4">
