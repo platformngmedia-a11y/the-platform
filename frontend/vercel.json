@@ -11,7 +11,7 @@
   ],
   "headers": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -45,14 +45,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "www.theplatformng.com"
         }
       ],
-      "destination": "https://theplatformng.com/:path*",
+      "destination": "https://theplatformng.com/$1",
       "permanent": true
     }
   ]
