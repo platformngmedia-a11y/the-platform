@@ -2,7 +2,7 @@ import { groq } from 'next-sanity'
 
 export const articleFields = groq`
   _id, title, slug, excerpt, publishedAt, updatedAt, readingTime, wordCount, contentType,
-  isBreaking, isFeatured, isEditorsPick, tags,
+  isBreaking, isFeatured, isEditorsPick, isSponsored, sponsorName, sponsorUrl, tags,
   "author": author->{ name, slug, image, role, credibilityBadge, articlesPublished, isVerifiedJournalist, expertise },
   "reviewedBy": reviewedBy->{ name, role },
   "categories": categories[]->{ title, slug },

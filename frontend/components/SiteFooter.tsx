@@ -179,7 +179,7 @@ export function SiteFooter({ categories }: { categories: any[] }) {
                     <a href="/advertise" className="hover:text-gold transition-colors">Advertise with Us</a>
                   </li>
                   <li>
-                    <a href="/advertise#media-kit" className="hover:text-gold transition-colors">Media Kit</a>
+                    <a href="/media-kit" className="hover:text-gold transition-colors">Media Kit</a>
                   </li>
                 </ul>
               </div>

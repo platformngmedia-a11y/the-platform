@@ -19,6 +19,7 @@ import { AuthorBadge } from '@/components/AuthorBadge'
 import { BookmarkButton } from '@/components/BookmarkButton'
 import { TrustMeter } from '@/components/TrustMeter'
 import { EditorNotes } from '@/components/EditorNotes'
+import { AdSlot } from '@/components/AdSlot'
 import { newsArticleSchema } from '@/lib/schema'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -128,6 +129,33 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             )}
             <span className="text-ink truncate max-w-xs">{article.title}</span>
           </nav>
+          {article.isSponsored && (
+            <div className="mb-4 rounded-lg border border-gold/50 bg-gold/10 px-3.5 py-2 text-xs text-ink flex flex-wrap items-center gap-1.5">
+              <span className="font-extrabold uppercase tracking-wider text-navy dark:text-gold">
+                Partner Content
+              </span>
+              {article.sponsorName && (
+                <>
+                  <span>·</span>
+                  <span>
+                    Paid for by{' '}
+                    {article.sponsorUrl ? (
+                      <a
+                        href={article.sponsorUrl}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        className="font-bold underline"
+                      >
+                        {article.sponsorName}
+                      </a>
+                    ) : (
+                      <strong>{article.sponsorName}</strong>
+                    )}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
           {article.contentType === 'analysis' && (
             <div className="mb-4">
               <span className="inline-block bg-navy text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded">
@@ -208,6 +236,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <div className="article-body font-prose">
             <PortableText value={article.body} components={ptComponents} />
           </div>
+          {article.isSponsored && (
+            <div className="mt-8 pt-6 border-t border-line">
+              <p className="text-xs text-muted italic">
+                <strong>Partner content disclosure:</strong> This piece was paid for by{' '}
+                {article.sponsorName || 'our commercial partner'} and is published separately from The Platform&apos;s independent newsroom reporting.
+              </p>
+            </div>
+          )}
           {article.contentType === 'analysis' && (
             <div className="mt-8 pt-6 border-t border-line">
               <p className="text-xs text-muted italic">
@@ -280,19 +316,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </div>
             </div>
             {factCheck && <FactCheckCard check={factCheck} compact />}
-            <a
-              href="/advertise"
-              className="block rounded-xl border border-line bg-navy/5 p-6 text-center hover:bg-navy/10 transition-colors"
-            >
-              <span className="text-[10px] font-black uppercase tracking-widest text-gold">Partner With Us</span>
-              <p className="text-sm font-bold text-ink mt-1">Reach Nigeria&apos;s Decision-Makers</p>
-              <p className="text-xs text-muted mt-1.5 leading-relaxed">
-                Sponsor stories or feature your brand in The Briefing (85% mobile readership).
-              </p>
-              <span className="inline-block mt-3 text-xs font-bold text-navy underline">
-                View Ad Packages →
-              </span>
-            </a>
+            <AdSlot variant="rectangle" slotId="article-sidebar" />
           </div>
         </aside>
       </div>

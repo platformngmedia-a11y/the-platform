@@ -12,6 +12,7 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { FactCheckCard } from '@/components/FactCheckCard'
 import { OpinionCard } from '@/components/OpinionCard'
 import { NewsletterStrip } from '@/components/NewsletterStrip'
+import { AdSlot } from '@/components/AdSlot'
 
 export const revalidate = 60
 
@@ -222,21 +223,7 @@ export default async function HomePage() {
 
               <NewsletterStrip variant="inline" />
 
-              <a
-                href="/advertise"
-                className="block border border-line bg-paper p-5 text-center hover:border-ink transition-colors"
-              >
-                <span className="text-xs font-extrabold uppercase tracking-widest text-gold">
-                  Partner With Us
-                </span>
-                <p className="text-sm font-bold text-ink mt-1">Advertise on The Platform</p>
-                <p className="text-xs text-muted mt-1 leading-relaxed">
-                  Reach an engaged, mobile-first Nigerian audience alongside trusted journalism.
-                </p>
-                <span className="inline-block mt-3 text-xs font-bold text-navy underline">
-                  Explore Ad Packages &rsaquo;
-                </span>
-              </a>
+              <AdSlot variant="rectangle" slotId="home-sidebar" />
             </div>
           </aside>
         </div>

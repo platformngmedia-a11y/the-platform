@@ -22,6 +22,19 @@ export const article = defineType({
     defineField({ name: 'isBreaking',    title: 'Breaking news?',         type: 'boolean', initialValue: false }),
     defineField({ name: 'isFeatured',    title: 'Featured (lead story)?', type: 'boolean', initialValue: false }),
     defineField({ name: 'isEditorsPick', title: "Editor's pick?",          type: 'boolean', initialValue: false }),
+    defineField({ name: 'isSponsored',   title: 'Sponsored / Partner content?', type: 'boolean', initialValue: false }),
+    defineField({
+      name: 'sponsorName',
+      title: 'Sponsor / Partner Name',
+      type: 'string',
+      hidden: ({ document }: any) => !document?.isSponsored,
+    }),
+    defineField({
+      name: 'sponsorUrl',
+      title: 'Sponsor Website URL',
+      type: 'url',
+      hidden: ({ document }: any) => !document?.isSponsored,
+    }),
     defineField({ name: 'readingTime',   title: 'Reading time (minutes)',  type: 'number' }),
     defineField({
       name: 'contentType',
